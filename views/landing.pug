@@ -1,0 +1,94 @@
+doctype html
+html(lang="en")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title= title
+    script(src="https://cdn.tailwindcss.com")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css")
+    style.
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+      * { font-family: "Inter", sans-serif; }
+      body { background: linear-gradient(135deg, #e8f1f8 0%, #f5f9fc 50%, #ffffff 100%); min-height: 100vh; }
+  body
+    .min-h-screen.flex.flex-col
+      nav.bg-white.border-b.border-slate-200.shadow-sm
+        .max-w-6xl.mx-auto.px-4.py-4.flex.items-center.justify-between
+          .flex.items-center.gap-3
+            .w-10.h-10.rounded-xl.bg-blue-600.flex.items-center.justify-center
+              i.fas.fa-shield-halved.text-white
+            span.font-bold.text-xl.text-slate-800 CyberGuard
+          .flex.items-center.gap-4
+            if user
+              a.text-sm.font-medium.text-slate-600(href="/dashboard" class="hover:text-blue-600") Dashboard
+              span.text-sm.text-slate-500= user.firstName
+              a.text-sm.font-medium.text-red-600(href="/api/users/logout" class="hover:text-red-700") Logout
+            else
+              a.text-sm.font-medium.text-blue-600(href="/login" class="hover:text-blue-700") Login
+
+      main.flex-1.flex.items-center.justify-center.p-6
+        .w-full.max-w-md
+          .text-center.mb-8
+            .w-20.h-20.mx-auto.mb-4.rounded-2xl.bg-gradient-to-br.from-blue-500.to-blue-600.flex.items-center.justify-center.shadow-lg
+              i.fas.fa-shield-halved.text-white.text-4xl
+            h1.text-3xl.font-bold.text-slate-800.mb-2 CyberGuard
+            p.text-slate-600 AI-Powered Cyber Attack Detection System
+          .bg-white.rounded-2xl.shadow-xl.p-8.border.border-slate-100
+            h2.text-xl.font-bold.text-slate-800.mb-2 Request Access
+            p.text-slate-600.text-sm.mb-6 Submit your details. An admin will review and send you login credentials.
+            form#join-form(method="post" action="/api/invites/request-access")
+              .mb-4
+                label.block.text-sm.font-medium.text-slate-700.mb-2 First Name
+                input.w-full.px-4.py-3.border.border-slate-200.rounded-lg(type="text" name="firstName" required placeholder="First name")
+              .mb-4
+                label.block.text-sm.font-medium.text-slate-700.mb-2 Last Name
+                input.w-full.px-4.py-3.border.border-slate-200.rounded-lg(type="text" name="lastName" required placeholder="Last name")
+              .mb-6
+                label.block.text-sm.font-medium.text-slate-700.mb-2 Email
+                input.w-full.px-4.py-3.border.border-slate-200.rounded-lg(type="email" name="email" required placeholder="you@example.com")
+              #form-message.mb-4.hidden
+              button.w-full.py-3.px-4.bg-blue-600.text-white.font-semibold.rounded-lg(type="submit" class="hover:bg-blue-700")
+                i.fas.fa-paper-plane.mr-2
+                | Request Access
+            .mt-6.text-center
+              p.text-sm.text-slate-600
+                | Already have an account?
+                a.ml-1.font-medium.text-blue-600(href="/login" class="hover:text-blue-700") Sign in
+
+    script.
+      document.getElementById("join-form").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const msgEl = document.getElementById("form-message");
+        const btn = form.querySelector('button[type="submit"]');
+        const data = {
+          firstName: form.querySelector('[name="firstName"]').value,
+          lastName: form.querySelector('[name="lastName"]').value,
+          email: form.querySelector('[name="email"]').value
+        };
+        btn.disabled = true;
+        msgEl.classList.add("hidden");
+        try {
+          const res = await fetch("/api/invites/request-access", {
+            method: "POST",
+            body: JSON.stringify(data),
+            headers: { "Content-Type": "application/json", "Accept": "application/json" }
+          });
+          const result = await res.json();
+          if (result.status === "success") {
+            msgEl.textContent = result.message || "Request sent. Check your email after approval.";
+            msgEl.classList.remove("hidden", "text-red-600");
+            msgEl.classList.add("text-green-600");
+            form.reset();
+          } else {
+            msgEl.textContent = result.message || "Something went wrong.";
+            msgEl.classList.remove("hidden", "text-green-600");
+            msgEl.classList.add("text-red-600");
+          }
+        } catch (err) {
+          msgEl.textContent = "Network error. Please try again.";
+          msgEl.classList.remove("hidden", "text-green-600");
+          msgEl.classList.add("text-red-600");
+        }
+        btn.disabled = false;
+      });

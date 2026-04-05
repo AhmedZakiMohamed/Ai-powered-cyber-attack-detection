@@ -1,0 +1,561 @@
+doctype html
+html(lang='en')
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport' content='width=device-width, initial-scale=1.0')
+    title CyberGuard - Attack History
+    script(src='https://cdn.tailwindcss.com')
+    script(src='/socket.io/socket.io.js')
+    link(rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css')
+    script(src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+    script(src='https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js')
+    style.
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+      * { font-family: "Inter", sans-serif; }
+      body { background: #f0f6fa; color: #1e293b; margin: 0; padding: 0; }
+      .dashboard-container { display: flex; height: 100vh; overflow: hidden; }
+      .sidebar { background: #2550c1; border-right: 1px solid #60a5fa; box-shadow: 4px 0 24px rgba(59, 130, 246, 0.2); width: 256px; flex-shrink: 0; display: flex; flex-direction: column; }
+      .main-content { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+      .card { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #cbd5e1; border-radius: 16px; box-shadow: 0 4px 16px rgba(148, 163, 184, 0.1); }
+      .nav-item { transition: all 0.3s ease; }
+      .nav-item:hover { background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%); transform: translateX(4px); }
+      .nav-item.active { background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%); color: #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4); }
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: #f1f5f9; }
+      ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+      .table-row:hover { background: #f1f5f9; }
+      .export-menu-show { display: block !important; }
+
+  body
+    .dashboard-container
+      aside.sidebar
+        .p-6.border-b(class='border-blue-400/30')
+          .flex.items-center.gap-3
+            .w-12.h-12.backdrop-blur-sm.rounded-xl.flex.items-center.justify-center.shadow-lg(class='bg-white/20')
+              i.fas.fa-shield-halved.text-white.text-xl
+            div
+              h1.font-bold.text-xl.text-white CyberGuard
+              p.text-xs.text-blue-100 CyberAttack Identification
+        nav.flex-1.p-4
+          ul.space-y-3
+            li
+              a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='/dashboard')
+                i.fas.fa-chart-line.w-5
+                span.font-medium Dashboard
+            li
+              a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='/real-time-alerts')
+                i.fas.fa-bell.w-5
+                span.font-medium Real time Alerts
+            li
+              a.nav-item.active.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='/attack-history')
+                i.fas.fa-clock-rotate-left.w-5
+                span.font-medium Attack History
+            li
+              a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='/manage-users')
+                i.fas.fa-users.w-5
+                span.font-medium Manage Users
+            li
+              a.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white.transition-all(class='hover:bg-red-600/30' href='/api/users/logout')
+                i.fas.fa-right-from-bracket.w-5
+                span.font-medium Logout
+      
+      main.main-content
+        header.backdrop-blur-xl.border-b.border-slate-200.px-6.py-5.sticky.top-0.z-10.shadow-sm(class='bg-white/80')
+          .flex.items-center.justify-between
+            div
+              h2.text-2xl.font-bold.text-slate-800 Attack History
+              p.text-sm.text-slate-600.font-medium Complete record of all Identified CyberAttacks
+            .flex.items-center.gap-3
+              button#exportBtn.px-5.bg-gradient-to-r.from-blue-600.to-blue-700.rounded-xl.text-sm.font-semibold.text-white.flex.items-center.gap-2.shadow-lg.transition-all(class='py-2.5 hover:from-blue-700 hover:to-blue-800')
+                i.fas.fa-download
+                |  Export History
+              #exportMenu.hidden.absolute.top-16.right-6.bg-white.rounded-xl.shadow-2xl.border.border-slate-200.overflow-hidden.z-50
+                .p-2
+                  button#exportCSV.w-full.px-4.text-left.rounded-lg.transition-colors.flex.items-center.gap-3(class='py-2.5 hover:bg-blue-50')
+                    i.fas.fa-file-csv.text-green-600
+                    div
+                      .text-sm.font-semibold.text-slate-800 Export as CSV
+                      .text-xs.text-slate-500 Spreadsheet format
+                  button#exportJSON.w-full.px-4.text-left.rounded-lg.transition-colors.flex.items-center.gap-3(class='py-2.5 hover:bg-blue-50')
+                    i.fas.fa-code.text-blue-600
+                    div
+                      .text-sm.font-semibold.text-slate-800 Export as JSON
+                      .text-xs.text-slate-500 Structured data format
+                  button#exportPDF.w-full.px-4.text-left.rounded-lg.transition-colors.flex.items-center.gap-3(class='py-2.5 hover:bg-blue-50')
+                    i.fas.fa-file-pdf.text-red-600
+                    div
+                      .text-sm.font-semibold.text-slate-800 Export as PDF
+                      .text-xs.text-slate-500 Print-ready document
+        
+        .p-6(class='lg:p-8')
+          .grid.grid-cols-1.gap-6.mb-8(class='md:grid-cols-3')
+            .card.p-6
+              .flex.items-center.justify-between.mb-3
+                span.text-slate-600.text-sm.font-medium Total Attacks Identified
+                i.fas.fa-bolt.text-red-600.text-xl
+              p#totalCount.text-4xl.font-bold.text-slate-800 0
+            .card.p-6
+              .flex.items-center.justify-between.mb-3
+                span.text-slate-600.text-sm.font-medium Blocked Attacks
+                i.fas.fa-shield-halved.text-green-600.text-xl
+              p#blockedCount.text-4xl.font-bold.text-green-600 0
+            .card.p-6
+              .flex.items-center.justify-between.mb-3
+                span.text-slate-600.text-sm.font-medium Breached Attacks
+                i.fas.fa-exclamation-triangle.text-red-600.text-xl
+              p#breachedCount.text-4xl.font-bold.text-red-600 0
+          
+          .card.p-8.mb-8
+            .flex.items-center.justify-between.mb-8
+              div
+                h3.text-xl.font-bold.text-slate-800 Attack Trends - Last 12 Months
+                p.text-sm.text-slate-600.font-medium Monthly attack volume comparison
+              .flex.items-center.gap-6
+                .flex.items-center.gap-2
+                  .w-4.h-4.bg-red-600.rounded-full
+                  span#legend-most.text-sm.text-slate-600.font-medium Loading...
+                .flex.items-center.gap-2
+                  .w-4.h-4.bg-orange-600.rounded-full
+                  span#legend-second.text-sm.text-slate-600.font-medium Loading...
+                .flex.items-center.gap-2
+                  .w-4.h-4.bg-yellow-600.rounded-full
+                  span#legend-third.text-sm.text-slate-600.font-medium Loading...
+                .flex.items-center.gap-2
+                  .w-4.h-4.bg-blue-600.rounded-full
+                  span#legend-other.text-sm.text-slate-600.font-medium Other (0)
+            #chartContainer.flex.items-end.h-48.gap-2
+          
+          .card.p-6.mb-8
+            .flex.flex-wrap.items-center.gap-4
+              .flex.items-center.gap-2
+                label.text-sm.text-slate-600.font-medium Attack Type:
+                select#attackTypeFilter.bg-white.border.border-slate-300.rounded-xl.px-4.text-sm.font-medium.text-slate-700(class='py-2.5 focus:outline-none focus:border-blue-500')
+                  option(value='All Types') All Types
+              .flex.items-center.gap-2
+                label.text-sm.text-slate-600.font-medium Risk Level:
+                select#riskLevelFilter.bg-white.border.border-slate-300.rounded-xl.px-4.text-sm.font-medium.text-slate-700(class='py-2.5 focus:outline-none focus:border-blue-500')
+                  option(value='All Levels') All Levels
+                  option(value='critical') Critical
+                  option(value='high') High
+                  option(value='medium') Medium
+                  option(value='low') Low
+              .flex.items-center.gap-2
+                label.text-sm.text-slate-600.font-medium Status:
+                select#statusFilter.bg-white.border.border-slate-300.rounded-xl.px-4.text-sm.font-medium.text-slate-700(class='py-2.5 focus:outline-none focus:border-blue-500')
+                  option(value='All Status') All Status
+                  option(value='Breached') Breached
+                  option(value='Blocked') Blocked
+              .flex-1
+              .relative
+                i.fas.fa-search.absolute.left-4.text-slate-400(class='top-1/2 -translate-y-1/2')
+                input#searchInput.bg-white.border.border-slate-300.rounded-xl.pl-12.pr-4.text-sm.w-72(type='text' placeholder='Search by Type, IP, or Status...' class='py-2.5 focus:outline-none focus:border-blue-500')
+          
+          .card.overflow-hidden
+            .overflow-x-auto
+              table#attacksTable.w-full
+                thead
+                  tr.bg-slate-50.border-b.border-slate-200
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm
+                      input#selectAll.rounded.bg-white.border-slate-300(type='checkbox')
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm #
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm Type
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm Risk Level
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm Source IP
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm Date &amp; Time
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm Flow Duration
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm Status
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm Actions
+                tbody#tableBody.divide-y.divide-slate-100
+                  tr
+                    td.py-12.text-center(colspan='9')
+                      i.fas.fa-spinner.fa-spin.text-4xl.text-slate-300.mb-4
+                      p.text-slate-600.font-medium Loading attacks...
+            
+            .border-t.border-slate-200.px-6.py-4.flex.items-center.justify-between.bg-slate-50
+              .flex.items-center.gap-4
+                span.text-sm.text-slate-600.font-medium
+                  span#visibleCount 0
+                  |  attacks shown
+                .flex.items-center.gap-2
+                  button#bulkDelete.px-3.bg-red-600.text-white.rounded-lg.text-xs.font-semibold.transition-colors(class='py-1.5 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed' disabled='')
+                    i.fas.fa-trash.mr-1
+                    |  Delete Selected
+              .flex.items-center.gap-2
+                span.text-sm.text-slate-600.font-medium Rows per page:
+                select#rowsPerPage.bg-white.border.border-slate-300.rounded-lg.px-3.text-sm.font-medium.text-slate-700(class='py-1.5 focus:outline-none focus:border-blue-500')
+                  option(value='10') 10
+                  option(value='25') 25
+                  option(value='50') 50
+                  option(value='100') 100
+                .flex.items-center.gap-1.ml-4
+                  button#prevPage.p-2.rounded-lg.transition-colors(class='hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed' disabled='')
+                    i.fas.fa-chevron-left.text-slate-600
+                  span.px-3.text-sm.text-slate-600.font-medium
+                    | Page 
+                    span#currentPage 1
+                    |  of 
+                    span#totalPages 1
+                  button#nextPage.p-2.rounded-lg.transition-colors(class='hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed' disabled='')
+                    i.fas.fa-chevron-right.text-slate-600
+
+    script.
+      window.__SERVER_ATTACKS__ = !{JSON.stringify(typeof attacks !== 'undefined' ? attacks : [])};
+    
+    script.
+      var attacksData = window.__SERVER_ATTACKS__ || [];
+      var filteredAttacks = [];
+      var currentPage = 1;
+      var rowsPerPage = 10;
+
+      function normalizeAttack(att) {
+        var sev = (att.severity || 'medium').toLowerCase();
+        var sevCap = sev.charAt(0).toUpperCase() + sev.slice(1);
+        var statusDisplay = (att.status === 'investigating' || att.status === 'new') ? 'Breached' : 'Blocked';
+        var timeStr = att.timestamp ? new Date(att.timestamp).toLocaleString() : '—';
+        var flowDur = att.flowDuration ? Math.round(att.flowDuration) + ' ms' : 'N/A';
+        
+        return {
+          id: att._id ? att._id.toString() : '',
+          type: att.type || 'Unknown',
+          severity: sevCap,
+          status: statusDisplay,
+          sourceIP: att.sourceIP || 'N/A',
+          time: timeStr,
+          flowDuration: flowDur,
+          rawData: att
+        };
+      }
+
+      attacksData = attacksData.map(normalizeAttack);
+      filteredAttacks = attacksData.slice();
+
+      function populateAttackTypeFilter() {
+        var typeFilter = document.getElementById('attackTypeFilter');
+        var types = {};
+        attacksData.forEach(function(attack) {
+          types[attack.type] = true;
+        });
+        
+        Object.keys(types).sort().forEach(function(type) {
+          var option = document.createElement('option');
+          option.value = type;
+          option.textContent = type;
+          typeFilter.appendChild(option);
+        });
+      }
+
+      function updateChartLegend() {
+        var attackTypeCounts = {};
+        attacksData.forEach(function(attack) {
+          attackTypeCounts[attack.type] = (attackTypeCounts[attack.type] || 0) + 1;
+        });
+        
+        var sortedAttacks = Object.entries(attackTypeCounts).sort(function(a, b) { return b[1] - a[1]; });
+        
+        document.getElementById('legend-most').textContent = sortedAttacks.length > 0 ? sortedAttacks[0][0] + ' (' + sortedAttacks[0][1] + ')' : 'N/A';
+        document.getElementById('legend-second').textContent = sortedAttacks.length > 1 ? sortedAttacks[1][0] + ' (' + sortedAttacks[1][1] + ')' : 'N/A';
+        document.getElementById('legend-third').textContent = sortedAttacks.length > 2 ? sortedAttacks[2][0] + ' (' + sortedAttacks[2][1] + ')' : 'N/A';
+        
+        var otherCount = 0;
+        for (var i = 3; i < sortedAttacks.length; i++) {
+          otherCount += sortedAttacks[i][1];
+        }
+        document.getElementById('legend-other').textContent = otherCount > 0 ? 'Other (' + otherCount + ')' : 'Other (0)';
+      }
+
+      function renderChart() {
+        var chartContainer = document.getElementById('chartContainer');
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var monthCounts = new Array(12).fill(0);
+        
+        attacksData.forEach(function(attack) {
+          if (attack.rawData && attack.rawData.timestamp) {
+            var date = new Date(attack.rawData.timestamp);
+            monthCounts[date.getMonth()]++;
+          }
+        });
+        
+        var maxCount = Math.max.apply(Math, monthCounts);
+        if (maxCount === 0) maxCount = 1;
+        var currentMonth = new Date().getMonth();
+        
+        chartContainer.innerHTML = months.map(function(month, index) {
+          var height = monthCounts[index] === 0 ? 30 : Math.max(30, (monthCounts[index] / maxCount) * 192);
+          var isCurrentMonth = index === currentMonth;
+          var borderClass = isCurrentMonth ? 'border-2 border-blue-600' : '';
+          var bgOpacity = isCurrentMonth ? '' : '/80';
+          
+          return '<div class="flex-1 flex flex-col items-center gap-1">' +
+            '<div class="w-full flex flex-col gap-0.5 ' + borderClass + ' rounded" style="height: ' + height + 'px">' +
+            '<div class="w-full rounded-t bg-red-600' + bgOpacity + '" style="height: 40%" title="DDoS attacks"></div>' +
+            '<div class="w-full bg-orange-600' + bgOpacity + '" style="height: 30%" title="SQL Injection"></div>' +
+            '<div class="w-full bg-yellow-600' + bgOpacity + '" style="height: 20%" title="SSH-Bruteforce"></div>' +
+            '<div class="w-full rounded-b bg-blue-600' + bgOpacity + '" style="height: 10%" title="Other"></div>' +
+            '</div>' +
+            '<span class="text-xs font-medium ' + (isCurrentMonth ? 'text-blue-600 font-bold' : 'text-slate-600') + '">' + month + '</span>' +
+            '</div>';
+        }).join('');
+      }
+
+      function updateBulkActionButtons() {
+        var checkboxes = document.querySelectorAll('tbody input[type="checkbox"]');
+        var checkedCount = Array.from(checkboxes).filter(function(cb) { return cb.checked; }).length;
+        document.getElementById('bulkDelete').disabled = checkedCount === 0;
+      }
+
+      function updateAttackCounts() {
+        var totalCount = filteredAttacks.length;
+        var breachedCount = filteredAttacks.filter(function(a) { return a.status === 'Breached'; }).length;
+        var blockedCount = filteredAttacks.filter(function(a) { return a.status === 'Blocked'; }).length;
+        
+        document.getElementById('totalCount').textContent = totalCount;
+        document.getElementById('breachedCount').textContent = breachedCount;
+        document.getElementById('blockedCount').textContent = blockedCount;
+        document.getElementById('visibleCount').textContent = totalCount;
+      }
+
+      function filterTable() {
+        var searchInput = document.getElementById('searchInput').value.toLowerCase();
+        var attackTypeFilter = document.getElementById('attackTypeFilter').value;
+        var riskLevelFilter = document.getElementById('riskLevelFilter').value;
+        var statusFilter = document.getElementById('statusFilter').value;
+        
+        filteredAttacks = attacksData.filter(function(attack) {
+          var matchesType = attackTypeFilter === 'All Types' || attack.type === attackTypeFilter;
+          var matchesRisk = riskLevelFilter === 'All Levels' || attack.severity.toLowerCase() === riskLevelFilter.toLowerCase();
+          var matchesStatus = statusFilter === 'All Status' || attack.status === statusFilter;
+          var matchesSearch = searchInput === '' ||
+            attack.type.toLowerCase().includes(searchInput) ||
+            attack.sourceIP.toLowerCase().includes(searchInput) ||
+            attack.status.toLowerCase().includes(searchInput);
+          
+          return matchesType && matchesRisk && matchesStatus && matchesSearch;
+        });
+        
+        currentPage = 1;
+        updateAttackCounts();
+        renderTable();
+      }
+
+      function renderTable() {
+        var tbody = document.getElementById('tableBody');
+        var startIndex = (currentPage - 1) * rowsPerPage;
+        var endIndex = startIndex + rowsPerPage;
+        var pageAttacks = filteredAttacks.slice(startIndex, endIndex);
+        
+        if (pageAttacks.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" class="py-12 text-center">' +
+            '<i class="fas fa-inbox text-6xl text-slate-300 mb-4"></i>' +
+            '<p class="text-slate-600 font-medium">No attacks found</p></td></tr>';
+        } else {
+          tbody.innerHTML = pageAttacks.map(function(attack, index) {
+            var globalIndex = startIndex + index + 1;
+            var severityColors = {
+              Critical: { bg: 'bg-red-100', text: 'text-red-700', border: 'border-red-200' },
+              High: { bg: 'bg-orange-100', text: 'text-orange-700', border: 'border-orange-200' },
+              Medium: { bg: 'bg-yellow-100', text: 'text-yellow-700', border: 'border-yellow-200' },
+              Low: { bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-200' }
+            };
+            var colors = severityColors[attack.severity] || severityColors.Medium;
+            var statusColors = attack.status === 'Breached' ?
+              { bg: 'bg-red-100', text: 'text-red-700', border: 'border-red-200' } :
+              { bg: 'bg-green-100', text: 'text-green-700', border: 'border-green-200' };
+            
+            return '<tr class="table-row cursor-pointer">' +
+              '<td class="py-4 px-4"><input class="rounded bg-white border-slate-300 row-checkbox" type="checkbox" data-id="' + attack.id + '"></td>' +
+              '<td class="py-4 px-4 font-mono font-bold text-blue-600">' + globalIndex + '</td>' +
+              '<td class="py-4 px-4"><span class="flex items-center gap-2 font-medium text-slate-700">' +
+              '<i class="fas fa-bolt text-red-600"></i> ' + attack.type + '</span></td>' +
+              '<td class="py-4 px-4"><span class="px-3 py-1 rounded-full text-xs font-bold border ' +
+              colors.bg + ' ' + colors.text + ' ' + colors.border + '">' + attack.severity.toUpperCase() + '</span></td>' +
+              '<td class="py-4 px-4 font-mono font-semibold text-slate-800">' + attack.sourceIP + '</td>' +
+              '<td class="py-4 px-4 text-slate-600 font-medium">' + attack.time + '</td>' +
+              '<td class="py-4 px-4 font-medium text-slate-700">' + attack.flowDuration + '</td>' +
+              '<td class="py-4 px-4"><span class="px-3 py-1 rounded-full text-xs font-bold border ' +
+              statusColors.bg + ' ' + statusColors.text + ' ' + statusColors.border + '">' + attack.status.toUpperCase() + '</span></td>' +
+              '<td class="py-4 px-4"><a href="/attack-details/' + attack.id + '" ' +
+              'class="p-2 rounded-lg transition-colors inline-block hover:bg-slate-100" title="View Details">' +
+              '<i class="fas fa-eye text-slate-600"></i></a></td></tr>';
+          }).join('');
+          
+          document.querySelectorAll('.row-checkbox').forEach(function(checkbox) {
+            checkbox.addEventListener('change', updateBulkActionButtons);
+          });
+        }
+        
+        updatePagination();
+      }
+
+      function updatePagination() {
+        var totalPages = Math.ceil(filteredAttacks.length / rowsPerPage);
+        document.getElementById('currentPage').textContent = currentPage;
+        document.getElementById('totalPages').textContent = totalPages || 1;
+        document.getElementById('prevPage').disabled = currentPage === 1;
+        document.getElementById('nextPage').disabled = currentPage === totalPages || totalPages === 0;
+      }
+
+      function exportToCSV() {
+        var headers = ['#', 'Type', 'Risk Level', 'Source IP', 'Date & Time', 'Flow Duration', 'Status'];
+        var csv = headers.join(',') + '\\n';
+        filteredAttacks.forEach(function(attack, index) {
+          csv += [index + 1, '"' + attack.type + '"', attack.severity, attack.sourceIP, '"' + attack.time + '"', attack.flowDuration, attack.status].join(',') + '\\n';
+        });
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'CyberGuard_Attack_History_' + new Date().toISOString().slice(0, 10) + '.csv';
+        link.click();
+      }
+
+      function exportToJSON() {
+        var json = JSON.stringify({ exportDate: new Date().toISOString(), totalAttacks: filteredAttacks.length, attacks: filteredAttacks }, null, 2);
+        var blob = new Blob([json], { type: 'application/json' });
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'CyberGuard_Attack_History_' + new Date().toISOString().slice(0, 10) + '.json';
+        link.click();
+      }
+
+      function exportToPDF() {
+        var jsPDF = window.jspdf.jsPDF;
+        var doc = new jsPDF();
+        doc.setFontSize(20);
+        doc.setTextColor(37, 80, 193);
+        doc.text('CyberGuard - Attack History Report', 14, 20);
+        doc.setFontSize(10);
+        doc.setTextColor(100);
+        doc.text('Generated on: ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), 14, 28);
+        doc.text('Total Attacks: ' + filteredAttacks.length, 14, 34);
+        var tableData = filteredAttacks.map(function(attack, index) {
+          return [index + 1, attack.type, attack.severity, attack.sourceIP, attack.time, attack.flowDuration, attack.status];
+        });
+        doc.autoTable({
+          head: [['#', 'Type', 'Risk', 'Source IP', 'Date & Time', 'Duration', 'Status']],
+          body: tableData,
+          startY: 40,
+          theme: 'grid',
+          headStyles: { fillColor: [37, 80, 193], textColor: 255, fontStyle: 'bold' },
+          styles: { fontSize: 8, cellPadding: 3 },
+          alternateRowStyles: { fillColor: [245, 247, 250] }
+        });
+        doc.save('CyberGuard_Attack_History_' + new Date().toISOString().slice(0, 10) + '.pdf');
+      }
+
+      function showNotification(type, message) {
+        var colors = { success: 'bg-green-600', warning: 'bg-orange-600', error: 'bg-red-600', info: 'bg-blue-600' };
+        var notification = document.createElement('div');
+        notification.className = 'fixed top-4 right-4 ' + colors[type] + ' text-white px-6 py-4 rounded-2xl shadow-2xl z-50 animate-slide-in';
+        notification.innerHTML = '<div class="flex items-center gap-3"><i class="fas fa-info-circle text-xl"></i>' +
+          '<div><p class="font-bold">' + message + '</p></div>' +
+          '<button onclick="this.parentElement.parentElement.remove()" class="ml-4"><i class="fas fa-times"></i></button></div>';
+        document.body.appendChild(notification);
+        setTimeout(function() { notification.remove(); }, 5000);
+      }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        populateAttackTypeFilter();
+        updateAttackCounts();
+        updateChartLegend();
+        renderChart();
+        renderTable();
+        
+        document.getElementById('searchInput').addEventListener('input', filterTable);
+        document.getElementById('attackTypeFilter').addEventListener('change', filterTable);
+        document.getElementById('riskLevelFilter').addEventListener('change', filterTable);
+        document.getElementById('statusFilter').addEventListener('change', filterTable);
+        
+        document.getElementById('selectAll').addEventListener('change', function() {
+          document.querySelectorAll('.row-checkbox').forEach(function(cb) { cb.checked = this.checked; }.bind(this));
+          updateBulkActionButtons();
+        });
+        
+        document.getElementById('bulkDelete').addEventListener('click', async function() {
+          var checkedBoxes = Array.from(document.querySelectorAll('.row-checkbox:checked'));
+          if (checkedBoxes.length === 0) return;
+          
+          if (!confirm('Are you sure you want to delete ' + checkedBoxes.length + ' selected attack(s)?')) return;
+          
+          var idsToDelete = checkedBoxes.map(function(cb) { return cb.getAttribute('data-id'); });
+          
+          try {
+            // ✅ Delete from database
+            var response = await fetch('/api/network/attacks/bulk-delete', {
+              method: 'DELETE',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ids: idsToDelete })
+            });
+
+            if (response.ok || response.status === 204) {
+              // ✅ Update frontend
+              attacksData = attacksData.filter(function(attack) { return idsToDelete.indexOf(attack.id) === -1; });
+              filteredAttacks = attacksData.slice();
+              filterTable();
+              updateChartLegend();
+              renderChart();
+              showNotification('success', checkedBoxes.length + ' attack(s) deleted successfully');
+            } else {
+              var data = await response.json();
+              showNotification('error', data.message || 'Failed to delete attacks');
+            }
+          } catch (error) {
+            console.error('Delete error:', error);
+            showNotification('error', 'Error deleting attacks');
+          }
+        });
+        
+        document.getElementById('rowsPerPage').addEventListener('change', function() {
+          rowsPerPage = parseInt(this.value);
+          currentPage = 1;
+          renderTable();
+        });
+        
+        document.getElementById('prevPage').addEventListener('click', function() {
+          if (currentPage > 1) { currentPage--; renderTable(); }
+        });
+        
+        document.getElementById('nextPage').addEventListener('click', function() {
+          var totalPages = Math.ceil(filteredAttacks.length / rowsPerPage);
+          if (currentPage < totalPages) { currentPage++; renderTable(); }
+        });
+        
+        document.getElementById('exportBtn').addEventListener('click', function() {
+          document.getElementById('exportMenu').classList.toggle('export-menu-show');
+        });
+        document.getElementById('exportCSV').addEventListener('click', function() { exportToCSV(); document.getElementById('exportMenu').classList.remove('export-menu-show'); });
+        document.getElementById('exportJSON').addEventListener('click', function() { exportToJSON(); document.getElementById('exportMenu').classList.remove('export-menu-show'); });
+        document.getElementById('exportPDF').addEventListener('click', function() { exportToPDF(); document.getElementById('exportMenu').classList.remove('export-menu-show'); });
+
+        // ==================== Socket.IO Real-time Updates ====================
+        var socket = io();
+        socket.on('connect', function() { console.log('✅ Socket.IO connected (Attack History)'); });
+        socket.on('disconnect', function() { console.log('❌ Socket.IO disconnected'); });
+        socket.on('attack_detected', function(payload) {
+          console.log('🚨 New attacks detected:', payload);
+          var attacks = payload.attacks || [];
+          if (attacks.length === 0) return;
+          attacks.forEach(function(attack) { attacksData.unshift(normalizeAttack(attack)); });
+          populateAttackTypeFilter();
+          filteredAttacks = attacksData.slice();
+          filterTable();
+          updateChartLegend();
+          renderChart();
+          showNotification('info', attacks.length + ' new attack(s) detected!');
+        });
+        socket.on('attack_updated', function(attack) {
+          var index = attacksData.findIndex(function(a) { return a.id === attack._id.toString(); });
+          if (index !== -1) {
+            attacksData[index] = normalizeAttack(attack);
+            filteredAttacks = attacksData.slice();
+            filterTable();
+            showNotification('success', 'Attack record updated');
+          }
+        });
+      });
+
+      document.addEventListener('click', function(event) {
+        var menu = document.getElementById('exportMenu');
+        var btn = document.getElementById('exportBtn');
+        if (!menu.contains(event.target) && !btn.contains(event.target)) {
+          menu.classList.remove('export-menu-show');
+        }
+      });

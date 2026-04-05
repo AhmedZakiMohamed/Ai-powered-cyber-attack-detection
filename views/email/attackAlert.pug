@@ -1,0 +1,75 @@
+doctype html
+html
+  head
+    meta(name='viewport', content='width=device-width')
+    meta(http-equiv='Content-Type', content='text/html; charset=UTF-8')
+    title= subject
+    style.
+      .body {
+        background-color: #f6f6f6;
+        font-family: sans-serif;
+        -webkit-font-smoothing: antialiased;
+        font-size: 14px;
+        line-height: 1.4;
+        margin: 0;
+        padding: 0;
+      }
+      .container {
+        display: block;
+        margin: 0 auto !important;
+        max-width: 580px;
+        padding: 10px;
+        width: 580px;
+      }
+      .content {
+        background: #ffffff;
+        border-radius: 3px;
+        display: block;
+        margin: 0 auto;
+        max-width: 580px;
+        padding: 20px;
+      }
+      .btn {
+        background-color: #d9534f;
+        border-radius: 5px;
+        color: #ffffff;
+        display: inline-block;
+        font-weight: bold;
+        padding: 12px 25px;
+        text-decoration: none;
+        margin-top: 20px;
+      }
+      .alert-box {
+        background-color: #fff5f5;
+        border-left: 5px solid #d9534f;
+        padding: 15px;
+        margin: 20px 0;
+      }
+      .footer {
+        color: #999999;
+        font-size: 12px;
+        text-align: center;
+        margin-top: 20px;
+      }
+
+  body.body
+    .container
+      .content
+        h2(style='color: #333;') 🚨 Security Notification
+        p Hi #{firstName},
+        p Our AI system has detected a potential threat on the network.
+        
+        div.alert-box
+          p(style='margin: 5px 0;') 🛡️ **Type:** #{attackType}
+          p(style='margin: 5px 0;') 📍 **Source IP:** #{sourceIp}
+          p(style='margin: 5px 0;') 🕒 **Time:** #{timestamp}
+          p(style='margin: 5px 0;') 🔴 **Severity:** #{severity}
+        
+        p(style='color: #555;') Please log in to the dashboard to investigate the flow details and take immediate action.
+        
+        a.btn(href=`${url}`, target='_blank') Review Attack on Dashboard
+        
+        p.footer
+          | This is an automated message from your IDS System.
+          br
+          | Please do not reply to this email.

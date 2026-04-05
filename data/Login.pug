@@ -1,0 +1,130 @@
+doctype html
+head
+  meta(charset='UTF-8')
+  meta(name='viewport' content='width=device-width, initial-scale=1.0')
+  title CyberGuard - Login
+  script(src='https://cdn.tailwindcss.com')
+  link(rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css')
+  style.
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+    * {
+    font-family: "Inter", sans-serif;
+    }
+    body {
+    background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    }
+    .login-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    .logo-container {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+    }
+    .input-field {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    }
+    .input-field:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+    }
+    .password-toggle {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    cursor: pointer;
+    transition: color 0.3s ease;
+    }
+    .password-toggle:hover {
+    color: #3b82f6;
+    }
+.w-full.max-w-md.px-4
+  .text-center.mb-8
+    .logo-container.mx-auto.mb-4
+      i.fas.fa-shield-halved.text-white.text-4xl
+    h1.text-3xl.font-bold.text-black.mb-2 CyberGuard
+    p.text-black-100.text-black
+      | Cyber Attack Identification System
+  .login-card.p-8
+    h2.text-2xl.font-bold.text-slate-800.mb-2 Welcome Back
+    p.text-slate-600.text-sm.mb-6
+      | Sign in to access your security dashboard
+    form(onsubmit='handleLogin(event)')
+      .mb-4
+        label.flex.items-center.gap-2.text-sm.font-medium.text-slate-700.mb-2
+          i.fas.fa-user.text-blue-600
+          |               Username or Email
+        input.input-field(type='text' placeholder='Enter your username' required='')
+      .mb-4
+        label.flex.items-center.gap-2.text-sm.font-medium.text-slate-700.mb-2
+          i.fas.fa-lock.text-blue-600
+          |               Password
+        .relative
+          input#password.input-field.pr-12(type='password' placeholder='Enter your password' required='')
+          i#togglePassword.fas.fa-eye.password-toggle(onclick='togglePasswordVisibility()')
+      .flex.items-center.justify-between.mb-6
+        a.text-sm.text-blue-600.font-medium(href='#' class='hover:text-blue-700')
+          | Forget password?
+      button.btn-primary(type='submit')
+        i.fas.fa-right-to-bracket.mr-2
+        |             Sign In
+    .mt-6.text-center
+      p.text-sm.text-slate-600
+        | Don&apos;t have an account?
+        a.text-blue-600.font-medium(href='#' class='hover:text-blue-700')
+          | Contact Admin
+script.
+  function togglePasswordVisibility() {
+  const passwordInput = document.getElementById("password");
+  const toggleIcon = document.getElementById("togglePassword");
+  if (passwordInput.type === "password") {
+  passwordInput.type = "text";
+  toggleIcon.classList.remove("fa-eye");
+  toggleIcon.classList.add("fa-eye-slash");
+  } else {
+  passwordInput.type = "password";
+  toggleIcon.classList.remove("fa-eye-slash");
+  toggleIcon.classList.add("fa-eye");
+  }
+  }
+  function handleLogin(event) {
+  event.preventDefault();
+  // Add your login logic here
+  alert("Login functionality would be implemented here");
+  }

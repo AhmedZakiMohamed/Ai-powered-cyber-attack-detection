@@ -1,0 +1,622 @@
+doctype html
+head
+  meta(charset='UTF-8')
+  meta(name='viewport' content='width=device-width, initial-scale=1.0')
+  title CyberGuard - Real-time Alerts
+  script(src='https://cdn.tailwindcss.com')
+  link(rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css')
+  style.
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+    * {
+    font-family: "Inter", sans-serif;
+    }
+    body {
+    background: linear-gradient(
+    135deg,
+    #e8f1f8 0%,
+    #f5f9fc 50%,
+    #ffffff 100%
+    );
+    color: #1e293b;
+    }
+    .sidebar {
+    background: #2550c1;
+    border-right: 1px solid #60a5fa;
+    box-shadow: 4px 0 24px rgba(59, 130, 246, 0.2);
+    }
+    .card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(148, 163, 184, 0.1);
+    }
+    .nav-item {
+    transition: all 0.3s ease;
+    }
+    .nav-item:hover {
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
+    transform: translateX(4px);
+    }
+    .nav-item.active {
+    background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+    .alert-critical {
+    border-left: 4px solid #ef4444;
+    background: linear-gradient(90deg, #fef2f2 0%, #ffffff 100%);
+    }
+    .alert-high {
+    border-left: 4px solid #f97316;
+    background: linear-gradient(90deg, #fff7ed 0%, #ffffff 100%);
+    }
+    .alert-medium {
+    border-left: 4px solid #eab308;
+    background: linear-gradient(90deg, #fefce8 0%, #ffffff 100%);
+    }
+    .alert-low {
+    border-left: 4px solid #3b82f6;
+    background: linear-gradient(90deg, #eff6ff 0%, #ffffff 100%);
+    }
+    .pulse {
+    animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+    0%,
+    100% {
+    opacity: 1;
+    }
+    50% {
+    opacity: 0.5;
+    }
+    }
+    .blink {
+    animation: blink 1s infinite;
+    }
+    @keyframes blink {
+    0%,
+    100% {
+    opacity: 1;
+    }
+    50% {
+    opacity: 0.3;
+    }
+    }
+    ::-webkit-scrollbar {
+    width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+    }
+    .alert-item {
+    transition: all 0.3s ease;
+    }
+    .alert-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+    }
+    .live-indicator {
+    width: 10px;
+    height: 10px;
+    background: #22c55e;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+    }
+aside.sidebar.w-64.flex.flex-col
+  .p-6.border-b.flex.items-center.gap-3(class='border-blue-400/30')
+    .w-12.h-12.backdrop-blur-sm.rounded-xl.flex.items-center.justify-center.shadow-lg(class='bg-white/20')
+      i.fas.fa-shield-halved.text-white.text-xl
+    div
+      h1.font-bold.text-xl.text-white CyberGuard
+      p.text-xs.text-blue-100 CyberAttack Identification
+  nav.flex-1.p-4
+    ul.space-y-3
+      li
+        a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='Dashboard.html')
+          i.fas.fa-chart-line.w-5
+          span.font-medium Dashboard
+      li
+        a.nav-item.active.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='Real Time Alerts.html')
+          i.fas.fa-bell.w-5
+          span.font-medium Real time Alerts
+      li
+        a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='Attack History.html')
+          i.fas.fa-clock-rotate-left.w-5
+          span.font-medium Attack History
+      li
+        a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='Manage Users.html')
+          i.fas.fa-users.w-5
+          span.font-medium Manage Users
+      li
+        a.w-full.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white.transition-all(href='Login.html' class='hover:bg-red-600/30')
+          i.fas.fa-right-from-bracket.w-5
+          span.font-medium Logout
+main.flex-1.overflow-auto
+  header.backdrop-blur-xl.border-b.border-slate-200.px-6.py-5.sticky.top-0.z-10.shadow-sm(class='bg-white/80')
+    .flex.items-center.justify-between
+      .flex.items-center.gap-4
+        h2.text-2xl.font-bold.text-slate-800 Real-time Alerts
+        .flex.items-center.gap-2.bg-green-50.px-4.py-2.rounded-full.border.border-green-200
+          .live-indicator
+          span.text-green-600.text-sm.font-semibold Live Monitoring
+  .p-6(class='lg:p-8')
+    // Statistics Cards
+    .grid.grid-cols-1.gap-6.mb-8(class='md:grid-cols-4')
+      .card.p-6.flex.items-center.gap-4
+        .w-14.h-14.bg-red-100.rounded-2xl.flex.items-center.justify-center
+          i.fas.fa-circle-exclamation.text-red-600.text-2xl
+        div
+          p#count-critical.text-3xl.font-bold.text-red-600
+            | 0
+          p.text-sm.text-slate-600.font-medium Critical
+      .card.p-6.flex.items-center.gap-4
+        .w-14.h-14.bg-orange-100.rounded-2xl.flex.items-center.justify-center
+          i.fas.fa-exclamation-triangle.text-orange-600.text-2xl
+        div
+          p#count-high.text-3xl.font-bold.text-orange-600
+            | 0
+          p.text-sm.text-slate-600.font-medium High
+      .card.p-6.flex.items-center.gap-4
+        .w-14.h-14.bg-yellow-100.rounded-2xl.flex.items-center.justify-center
+          i.fas.fa-exclamation.text-yellow-600.text-2xl
+        div
+          p#count-medium.text-3xl.font-bold.text-yellow-600
+            | 0
+          p.text-sm.text-slate-600.font-medium Medium
+      .card.p-6.flex.items-center.gap-4
+        .w-14.h-14.bg-blue-100.rounded-2xl.flex.items-center.justify-center
+          i.fas.fa-info-circle.text-blue-600.text-2xl
+        div
+          p#count-low.text-3xl.font-bold.text-blue-600 0
+          p.text-sm.text-slate-600.font-medium Low
+    // Filters
+    .card.p-6.mb-8
+      .flex.flex-wrap.items-center.gap-4
+        .flex.items-center.gap-2
+          label.text-sm.font-medium.text-slate-600 Risk Level:
+          select#filter-risk.bg-white.border.border-slate-300.rounded-xl.px-4.text-sm.font-medium.text-slate-700(class='py-2.5 focus:outline-none focus:border-blue-500')
+            option All Levels
+            option Critical
+            option High
+            option Medium
+            option Low
+        .flex.items-center.gap-2
+          label.text-sm.font-medium.text-slate-600 Type:
+          select#filter-type.bg-white.border.border-slate-300.rounded-xl.px-4.text-sm.font-medium.text-slate-700(class='py-2.5 focus:outline-none focus:border-blue-500')
+            option All Types
+            option DDOS attack-HOIC
+            option DDOS attack-LOIC-UDP
+            option DDoS attacks-LOIC-HTTP
+            option DoS attacks-GoldenEye
+            option DoS attacks-Hulk
+            option DoS attacks-SlowHTTPTest
+            option DoS attacks-Slowloris
+            option FTP-BruteForce
+            option Infilteration
+            option SQL Injection
+            option Brute Force -Web
+            option Brute Force -XSS
+            option SSH-Bruteforce
+            option Bot
+        .flex.items-center.gap-2
+          label.text-sm.font-medium.text-slate-600 Status:
+          select#filter-status.bg-white.border.border-slate-300.rounded-xl.px-4.text-sm.font-medium.text-slate-700(class='py-2.5 focus:outline-none focus:border-blue-500')
+            option All Status
+            option Breached
+            option Blocked
+        .flex-1
+        .relative
+          i.fas.fa-search.absolute.left-4.text-slate-400(class='top-1/2 -translate-y-1/2')
+          input#search-input.bg-white.border.border-slate-300.rounded-xl.pl-12.pr-4.text-sm.w-64(type='text' placeholder='Search alerts...' class='py-2.5 focus:outline-none focus:border-blue-500')
+    // Alerts List
+    .card.overflow-hidden
+      .p-6.border-b.border-slate-200.flex.items-center.justify-between
+        h3.font-bold.text-lg.text-slate-800 Active Alerts
+        span#alert-count-display.text-sm.text-slate-600.font-medium Showing 0 of 0 alerts
+      #alerts-container.divide-y.divide-slate-100
+        // Alerts will be rendered here by JavaScript
+      // Pagination
+      .p-6.border-t.border-slate-200.flex.items-center.justify-between
+        p#pagination-info.text-sm.text-slate-600.font-medium
+          | Showing 0-0 of 0 alerts
+        #pagination-buttons.flex.items-center.gap-2
+          // Pagination buttons will be rendered here
+script.
+  // Sample alerts data
+  const alertsData = [
+  {
+  id: 1,
+  type: "DDoS attacks-LOIC-HTTP",
+  severity: "Critical",
+  status: "Breached",
+  source: "45.227.253.108",
+  time: "Just now",
+  icon: "fa-bolt",
+  iconColor: "text-red-600",
+  },
+  {
+  id: 2,
+  type: "SQL Injection",
+  severity: "High",
+  status: "Blocked",
+  source: "192.168.255.1",
+  time: "5 min ago",
+  icon: "fa-database",
+  iconColor: "text-orange-600",
+  },
+  {
+  id: 3,
+  type: "SSH-Bruteforce",
+  severity: "Critical",
+  status: "Blocked",
+  source: "103.45.12.89",
+  time: "12 min ago",
+  icon: "fa-user-lock",
+  iconColor: "text-red-600",
+  },
+  {
+  id: 4,
+  type: "DoS attacks-Slowloris",
+  severity: "High",
+  status: "Breached",
+  source: "78.142.56.23",
+  time: "18 min ago",
+  icon: "fa-bomb",
+  iconColor: "text-orange-600",
+  },
+  {
+  id: 5,
+  type: "Brute Force -XSS",
+  severity: "Medium",
+  status: "Blocked",
+  source: "156.78.90.12",
+  time: "25 min ago",
+  icon: "fa-code",
+  iconColor: "text-yellow-600",
+  },
+  {
+  id: 6,
+  type: "FTP-BruteForce",
+  severity: "High",
+  status: "Blocked",
+  source: "201.67.89.45",
+  time: "32 min ago",
+  icon: "fa-folder-open",
+  iconColor: "text-orange-600",
+  },
+  {
+  id: 7,
+  type: "Bot",
+  severity: "Low",
+  status: "Blocked",
+  source: "89.156.34.78",
+  time: "38 min ago",
+  icon: "fa-robot",
+  iconColor: "text-blue-600",
+  },
+  {
+  id: 8,
+  type: "DDoS attacks-LOIC-HTTP",
+  severity: "Critical",
+  status: "Breached",
+  source: "67.89.123.45",
+  time: "45 min ago",
+  icon: "fa-bolt",
+  iconColor: "text-red-600",
+  },
+  {
+  id: 9,
+  type: "SQL Injection",
+  severity: "Critical",
+  status: "Breached",
+  source: "178.90.45.67",
+  time: "52 min ago",
+  icon: "fa-database",
+  iconColor: "text-red-600",
+  },
+  {
+  id: 10,
+  type: "SSH-Bruteforce",
+  severity: "High",
+  status: "Blocked",
+  source: "90.123.45.67",
+  time: "1 hour ago",
+  icon: "fa-user-lock",
+  iconColor: "text-orange-600",
+  },
+  {
+  id: 11,
+  type: "Bot",
+  severity: "Low",
+  status: "Blocked",
+  source: "100.200.50.75",
+  time: "1 hour ago",
+  icon: "fa-robot",
+  iconColor: "text-blue-600",
+  },
+  {
+  id: 12,
+  type: "Brute Force -XSS",
+  severity: "Medium",
+  status: "Blocked",
+  source: "150.160.70.80",
+  time: "2 hours ago",
+  icon: "fa-code",
+  iconColor: "text-yellow-600",
+  },
+  ];
+  let currentPage = 1;
+  const itemsPerPage = 10;
+  let filteredAlerts = [...alertsData];
+  // Initialize
+  document.addEventListener("DOMContentLoaded", function () {
+  updateCounts();
+  renderAlerts();
+  // Add event listeners for filters
+  document
+  .getElementById("filter-risk")
+  .addEventListener("change", applyFilters);
+  document
+  .getElementById("filter-type")
+  .addEventListener("change", applyFilters);
+  document
+  .getElementById("filter-status")
+  .addEventListener("change", applyFilters);
+  document
+  .getElementById("search-input")
+  .addEventListener("input", applyFilters);
+  });
+  function updateCounts() {
+  const counts = {
+  critical: 0,
+  high: 0,
+  medium: 0,
+  low: 0,
+  };
+  filteredAlerts.forEach((alert) => {
+  const severity = alert.severity.toLowerCase();
+  if (counts.hasOwnProperty(severity)) {
+  counts[severity]++;
+  }
+  });
+  document.getElementById("count-critical").textContent = counts.critical;
+  document.getElementById("count-high").textContent = counts.high;
+  document.getElementById("count-medium").textContent = counts.medium;
+  document.getElementById("count-low").textContent = counts.low;
+  }
+  function applyFilters() {
+  const riskFilter = document.getElementById("filter-risk").value;
+  const typeFilter = document.getElementById("filter-type").value;
+  const statusFilter = document.getElementById("filter-status").value;
+  const searchQuery = document
+  .getElementById("search-input")
+  .value.toLowerCase();
+  filteredAlerts = alertsData.filter((alert) => {
+  const matchesRisk =
+  riskFilter === "All Levels" || alert.severity === riskFilter;
+  const matchesType =
+  typeFilter === "All Types" || alert.type === typeFilter;
+  const matchesStatus =
+  statusFilter === "All Status" || alert.status === statusFilter;
+  const matchesSearch =
+  searchQuery === "" ||
+  alert.type.toLowerCase().includes(searchQuery) ||
+  alert.source.toLowerCase().includes(searchQuery) ||
+  alert.severity.toLowerCase().includes(searchQuery);
+  return matchesRisk && matchesType && matchesStatus && matchesSearch;
+  });
+  currentPage = 1;
+  updateCounts();
+  renderAlerts();
+  }
+  function renderAlerts() {
+  const container = document.getElementById("alerts-container");
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const pageAlerts = filteredAlerts.slice(startIndex, endIndex);
+  if (pageAlerts.length === 0) {
+  container.innerHTML = `
+  <div class="p-12 text-center">
+  <i class="fas fa-inbox text-6xl text-slate-300 mb-4"></i>
+  <p class="text-slate-600 font-medium">No alerts found</p>
+  </div>
+  `;
+  } else {
+  container.innerHTML = pageAlerts
+  .map((alert) => createAlertHTML(alert))
+  .join("");
+  }
+  updatePagination();
+  updateAlertCount();
+  }
+  function createAlertHTML(alert) {
+  const severityClass = `alert-${alert.severity.toLowerCase()}`;
+  const severityColors = {
+  Critical: {
+  bg: "bg-red-100",
+  text: "text-red-700",
+  border: "border-red-200",
+  icon: "bg-red-100",
+  },
+  High: {
+  bg: "bg-orange-100",
+  text: "text-orange-700",
+  border: "border-orange-200",
+  icon: "bg-orange-100",
+  },
+  Medium: {
+  bg: "bg-yellow-100",
+  text: "text-yellow-700",
+  border: "border-yellow-200",
+  icon: "bg-yellow-100",
+  },
+  Low: {
+  bg: "bg-blue-100",
+  text: "text-blue-700",
+  border: "border-blue-200",
+  icon: "bg-blue-100",
+  },
+  };
+  const statusColors = {
+  Breached: { bg: "bg-red-600", text: "text-white", blink: "blink" },
+  Blocked: { bg: "bg-green-600", text: "text-white", blink: "" },
+  };
+  const colors = severityColors[alert.severity];
+  const statusColor = statusColors[alert.status];
+  return `
+  <div class="alert-item ${severityClass} p-6 cursor-pointer">
+  <div class="flex items-start gap-4">
+  <div class="w-12 h-12 ${colors.icon} rounded-2xl flex items-center justify-center flex-shrink-0">
+  <i class="fas ${alert.icon} ${alert.iconColor} text-xl ${alert.status === "Breached" ? "blink" : ""}"></i>
+  </div>
+  <div class="flex-1">
+  <div class="flex items-center gap-3 mb-2">
+  <h4 class="font-bold text-lg ${colors.text}">${alert.type}</h4>
+  <span class="px-3 py-1 ${colors.bg} ${colors.text} text-xs font-bold rounded-full border ${colors.border}">
+  ${alert.severity.toUpperCase()}
+  </span>
+  <span class="px-3 py-1 ${statusColor.bg} ${statusColor.text} text-xs font-bold rounded-full ${statusColor.blink}">
+  ${alert.status.toUpperCase()}
+  </span>
+  </div>
+  <div class="flex items-center gap-6 text-sm mt-3">
+  <span class="flex items-center gap-2 text-slate-600 font-medium">
+  <i class="fas fa-globe text-blue-600"></i> ${alert.source}
+  </span>
+  <span class="flex items-center gap-2 text-slate-600 font-medium">
+  <i class="fas fa-clock text-blue-600"></i> ${alert.time}
+  </span>
+  </div>
+  </div>
+  <div class="flex items-center gap-2">
+  ${
+  alert.status === "Breached"
+  ? `
+  <button
+  onclick="blockAttack(${alert.id})"
+  class="px-4 py-2.5 bg-red-600 hover:bg-red-700 rounded-xl text-sm font-semibold text-white transition-all shadow-lg"
+  >
+  <i class="fas fa-ban mr-1"></i> Block
+  </button>
+  `
+  : ""
+  }
+  <a
+  href="Attack Details.html"
+  class="p-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all inline-block"
+  title="View Details"
+  >
+  <i class="fas fa-eye text-slate-600"></i>
+  </a>
+  </div>
+  </div>
+  </div>
+  `;
+  }
+  function updatePagination() {
+  const totalPages = Math.ceil(filteredAlerts.length / itemsPerPage);
+  const container = document.getElementById("pagination-buttons");
+  let buttonsHTML = `
+  <button
+  onclick="changePage(${currentPage - 1})"
+  class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+  ${currentPage === 1 ? "disabled" : ""}
+  >
+  <i class="fas fa-chevron-left text-slate-600"></i>
+  </button>
+  `;
+  for (let i = 1; i <= totalPages; i++) {
+  if (
+  i === 1 ||
+  i === totalPages ||
+  (i >= currentPage - 2 && i <= currentPage + 2)
+  ) {
+  buttonsHTML += `
+  <button
+  onclick="changePage(${i})"
+  class="px-4 py-2.5 ${i === currentPage ? "bg-blue-600 text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-700"} rounded-xl text-sm font-semibold"
+  >
+  ${i}
+  </button>
+  `;
+  } else if (i === currentPage - 3 || i === currentPage + 3) {
+  buttonsHTML += `<span class="px-2 text-slate-400">...</span>`;
+  }
+  }
+  buttonsHTML += `
+  <button
+  onclick="changePage(${currentPage + 1})"
+  class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+  ${currentPage === totalPages || totalPages === 0 ? "disabled" : ""}
+  >
+  <i class="fas fa-chevron-right text-slate-600"></i>
+  </button>
+  `;
+  container.innerHTML = buttonsHTML;
+  // Update pagination info
+  const startIndex = (currentPage - 1) * itemsPerPage + 1;
+  const endIndex = Math.min(
+  currentPage * itemsPerPage,
+  filteredAlerts.length,
+  );
+  document.getElementById("pagination-info").textContent =
+  `Showing ${filteredAlerts.length === 0 ? 0 : startIndex}-${endIndex} of ${filteredAlerts.length} alerts`;
+  }
+  function updateAlertCount() {
+  const total = alertsData.length;
+  const showing = filteredAlerts.length;
+  document.getElementById("alert-count-display").textContent =
+  `Showing ${showing} of ${total} alerts`;
+  }
+  function changePage(page) {
+  const totalPages = Math.ceil(filteredAlerts.length / itemsPerPage);
+  if (page >= 1 && page <= totalPages) {
+  currentPage = page;
+  renderAlerts();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  }
+  function blockAttack(id) {
+  const alert = alertsData.find((a) => a.id === id);
+  if (alert) {
+  alert.status = "Blocked";
+  showNotification(
+  "success",
+  `Attack from ${alert.source} has been blocked!`,
+  );
+  renderAlerts();
+  updateCounts();
+  }
+  }
+  function showNotification(type, message) {
+  const colors = {
+  success: "bg-green-600",
+  warning: "bg-orange-600",
+  error: "bg-red-600",
+  info: "bg-blue-600",
+  };
+  const notification = document.createElement("div");
+  notification.className = `fixed top-4 right-4 ${colors[type]} text-white px-6 py-4 rounded-2xl shadow-2xl z-50`;
+  notification.innerHTML = `
+  <div class="flex items-center gap-3">
+  <i class="fas fa-check-circle text-xl"></i>
+  <div>
+  <p class="font-bold">${message}</p>
+  </div>
+  <button onclick="this.parentElement.parentElement.remove()" class="ml-4">
+  <i class="fas fa-times"></i>
+  </button>
+  </div>
+  `;
+  document.body.appendChild(notification);
+  setTimeout(() => notification.remove(), 5000);
+  }
+  // Auto-refresh alerts every 30 seconds (simulated)
+  setInterval(() => {
+  // In a real application, this would fetch new alerts from an API
+  console.log("Auto-refreshing alerts...");
+  }, 30000);

@@ -1,0 +1,731 @@
+doctype html
+head
+  meta(charset='UTF-8')
+  meta(name='viewport', content='width=device-width,initial-scale=1.0')
+  title User Settings | Click Power
+  link(
+    href='https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap',
+    rel='stylesheet'
+  )
+  style.
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+    }
+    .main {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2.5rem 1.5rem;
+      gap: 2rem;
+      background: linear-gradient(to bottom right, #f8fafc 0%, #e0f2fe 100%);
+    }
+    .user-view {
+      display: flex;
+      gap: 2rem;
+      width: 100%;
+      max-width: 1300px;
+    }
+    .user-view__menu {
+      min-width: 240px;
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(37, 99, 235, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05);
+      border: 2px solid rgba(37, 99, 235, 0.08);
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      align-items: stretch;
+      height: fit-content;
+      position: sticky;
+      top: 2rem;
+    }
+    .side-nav {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .side-nav li {
+      margin-bottom: 0.5rem;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .side-nav li:last-child {
+      margin-bottom: 0;
+    }
+    .side-nav--active,
+    .side-nav li:hover {
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.08) 0%, rgba(14, 165, 233, 0.12) 100%);
+    }
+    .side-nav a {
+      color: #64748b;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    .side-nav .side-nav--active a,
+    .side-nav a:hover {
+      color: #2563eb;
+      font-weight: 700;
+      transform: translateX(3px);
+    }
+    .side-nav svg {
+      width: 22px;
+      height: 22px;
+      fill: #94a3b8;
+      transition: all 0.25s;
+    }
+    .side-nav--active svg,
+    .side-nav a:hover svg {
+      fill: #2563eb;
+      transform: scale(1.1);
+    }
+    .admin-nav {
+      margin-top: 1rem;
+      border-top: 2px solid rgba(37, 99, 235, 0.1);
+      padding-top: 1.5rem;
+    }
+    .admin-nav__heading {
+      color: #2563eb;
+      font-size: 0.85rem;
+      margin: 0 0 1rem 0.5rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+    .user-view__content {
+      flex: 1;
+      min-width: 0;
+    }
+    /* Collapsible Section Styles */
+    .settings-section {
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 10px 40px rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      border-radius: 20px;
+      margin-bottom: 1.75rem;
+      overflow: hidden;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    .settings-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #2563eb 0%, #0ea5e9 100%);
+      opacity: 0;
+      transition: opacity 0.35s;
+    }
+    .settings-section:hover {
+      border-color: rgba(37, 99, 235, 0.2);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 15px 50px rgba(37, 99, 235, 0.15);
+      transform: translateY(-2px);
+    }
+    .settings-section:hover::before {
+      opacity: 1;
+    }
+    .section-header {
+      padding: 2rem 2.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.25s;
+      user-select: none;
+      background: linear-gradient(to right, transparent 0%, rgba(37, 99, 235, 0.02) 100%);
+    }
+    .section-header:hover {
+      background: linear-gradient(to right, rgba(37, 99, 235, 0.03) 0%, rgba(14, 165, 233, 0.04) 100%);
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .section-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+    .section-icon svg {
+      width: 100%;
+      height: 100%;
+      fill: white;
+    }
+    .heading-secondary {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0;
+      letter-spacing: -0.3px;
+    }
+    .section-toggle {
+      width: 28px;
+      height: 28px;
+      fill: #64748b;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      flex-shrink: 0;
+      opacity: 0.6;
+    }
+    .section-toggle.active {
+      transform: rotate(180deg);
+      fill: #2563eb;
+      opacity: 1;
+    }
+    .section-content {
+      max-height: 0;
+      overflow: hidden;
+      transition:
+        max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+        padding 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 0 2.5rem;
+      background: rgba(248, 250, 252, 0.4);
+    }
+    .section-content.active {
+      max-height: 2000px;
+      padding: 2rem 2.5rem 2.5rem 2.5rem;
+    }
+    .section-badge {
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.35rem 0.9rem;
+      border-radius: 50px;
+      margin-left: 0.75rem;
+      letter-spacing: 0.8px;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    }
+    .ma-bt-md {
+      margin-bottom: 1.2rem !important;
+    }
+    .ma-bt-lg {
+      margin-bottom: 2rem !important;
+    }
+    .form {
+      width: 100%;
+    }
+    .form__group {
+      margin-bottom: 1.5rem;
+    }
+    .form__group:last-child {
+      margin-bottom: 0;
+    }
+    .form__label {
+      display: block;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.65rem;
+      font-size: 0.95rem;
+      letter-spacing: 0.2px;
+    }
+    .form__input {
+      width: 100%;
+      padding: 0.85rem 1.15rem;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .form__input::placeholder {
+      color: #94a3b8;
+    }
+    .form__input:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+      transform: translateY(-1px);
+    }
+    .form__photo-upload {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.03) 0%, rgba(14, 165, 233, 0.03) 100%);
+      border-radius: 16px;
+      border: 2px dashed rgba(37, 99, 235, 0.2);
+    }
+    .form__user-photo {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 3px solid #2563eb;
+      object-fit: cover;
+      background: #f8fafc;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+    }
+    .btn-text {
+      color: #2563eb;
+      background: none;
+      border: none;
+      outline: none;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      position: relative;
+    }
+    .btn-text::after {
+      content: '';
+      position: absolute;
+      bottom: 0.3rem;
+      left: 1rem;
+      right: 1rem;
+      height: 2px;
+      background: #2563eb;
+      transform: scaleX(0);
+      transition: transform 0.25s;
+    }
+    .btn-text:hover {
+      color: #0ea5e9;
+      background: rgba(37, 99, 235, 0.05);
+    }
+    .btn-text:hover::after {
+      transform: scaleX(1);
+    }
+    .btn {
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 0.85rem 2.5rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+    .btn:hover::before {
+      left: 100%;
+    }
+    .btn.btn--green {
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+    }
+    .btn.btn--green:hover {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+    }
+    .btn.btn--small {
+      padding: 0.65rem 1.5rem;
+      font-size: 0.9rem;
+      border-radius: 10px;
+    }
+    .btn.btn--secondary {
+      background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+      color: #fff;
+    }
+    .btn.btn--secondary:hover {
+      background: linear-gradient(135deg, #475569 0%, #334155 100%);
+      transform: translateY(-2px);
+    }
+    .form__group.right,
+    .form__group .right {
+      text-align: right;
+    }
+    .form__buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #ffffff 0%, rgba(37, 99, 235, 0.03) 100%);
+      border: 2px solid rgba(226, 232, 240, 0.6);
+      border-radius: 16px;
+      padding: 1.5rem;
+      text-align: center;
+      transition:
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        border-color 0.3s,
+        box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #2563eb 0%, #0ea5e9 100%);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+    .stat-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(37, 99, 235, 0.3);
+      box-shadow: 0 12px 35px rgba(37, 99, 235, 0.15);
+    }
+    .stat-card:hover::before {
+      transform: scaleX(1);
+    }
+    .stat-value {
+      font-size: 2.25rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.4rem;
+      line-height: 1;
+    }
+    .stat-label {
+      color: #64748b;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    /* Mobile Responsive */
+    @media (max-width: 900px) {
+      .main {
+        padding: 1.5rem 1rem;
+      }
+      .user-view {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .user-view__menu {
+        min-width: unset;
+        width: 100%;
+        margin-bottom: 1.5rem;
+        padding: 1.5rem 1.25rem;
+        position: static;
+      }
+      .user-view__content {
+        width: 100%;
+      }
+      .side-nav a {
+        font-size: 0.9rem;
+        padding: 0.75rem 0.9rem;
+      }
+      .admin-nav__heading {
+        font-size: 0.8rem;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .heading-secondary {
+        font-size: 1.2rem;
+      }
+    }
+    @media (max-width: 600px) {
+      .main {
+        padding: 1rem 0.75rem;
+      }
+      .settings-section {
+        border-radius: 16px;
+        margin-bottom: 1.25rem;
+      }
+      .section-header {
+        padding: 1.5rem 1.25rem;
+        flex-wrap: nowrap;
+      }
+      .section-content.active {
+        padding: 1.5rem 1.25rem 2rem 1.25rem;
+      }
+      .section-title {
+        gap: 1rem;
+        min-width: 0;
+      }
+      .heading-secondary {
+        font-size: 1.1rem;
+      }
+      .section-icon {
+        width: 40px;
+        height: 40px;
+      }
+      .section-toggle {
+        width: 24px;
+        height: 24px;
+      }
+      .form__label {
+        font-size: 0.9rem;
+      }
+      .form__input {
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+      }
+      .form__photo-upload {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1rem;
+        padding: 1.25rem;
+      }
+      .btn {
+        width: 100%;
+        padding: 0.85rem 1.5rem;
+        font-size: 0.9rem;
+      }
+      .btn.btn--small {
+        padding: 0.7rem 1.25rem;
+        font-size: 0.85rem;
+      }
+      .form__buttons {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .side-nav a {
+        font-size: 0.88rem;
+        padding: 0.7rem 0.85rem;
+      }
+      .side-nav svg {
+        width: 20px;
+        height: 20px;
+      }
+      .user-view__menu {
+        padding: 1.25rem 1rem;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .stat-card {
+        padding: 1.25rem;
+      }
+      .stat-value {
+        font-size: 2rem;
+      }
+      .stat-label {
+        font-size: 0.85rem;
+      }
+      .section-badge {
+        font-size: 0.65rem;
+        padding: 0.25rem 0.6rem;
+        margin-left: 0.5rem;
+      }
+    }
+    @media (max-width: 400px) {
+      .main {
+        padding: 0.75rem 0.5rem;
+      }
+      .settings-section {
+        border-radius: 14px;
+      }
+      .section-header {
+        padding: 1.25rem 1rem;
+      }
+      .section-content.active {
+        padding: 1.25rem 1rem 1.5rem 1rem;
+      }
+      .heading-secondary {
+        font-size: 1rem;
+      }
+      .section-icon {
+        width: 36px;
+        height: 36px;
+      }
+      .form__input {
+        font-size: 0.85rem;
+        padding: 0.7rem 0.9rem;
+      }
+      .stat-value {
+        font-size: 1.8rem;
+      }
+      .user-view__menu {
+        padding: 1rem 0.85rem;
+      }
+    }
+main.main
+  .user-view
+    //- nav.user-view__menu
+    - if (user.role === 'admin')
+      .admin-nav
+        h5.admin-nav__heading Admin
+        ul.side-nav
+          li
+            a(href='/real-time-alerts')
+              svg(viewbox='0 0 24 24')
+                path(
+                  d='M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z'
+                )
+              |
+              | Manage Attacks
+          li
+            a(href='/manage-users')
+              svg(viewbox='0 0 24 24')
+                path(d='M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z')
+              |                 Manage users
+    .user-view__content
+      // Personal Information with Stats Inside
+      .settings-section
+        .section-header(onclick='toggleSection(this)')
+          .section-title
+            .section-icon
+              svg(viewbox='0 0 24 24')
+                path(
+                  d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'
+                )
+            h2.heading-secondary Your account settings
+          svg.section-toggle.active(viewbox='0 0 24 24')
+            path(d='M7 10l5 5 5-5z')
+        .section-content.active
+          // Personal Info Form
+          form.form.form-user-data(enctype='multipart/form-data')
+            .form__group.form__photo-upload
+              img.form__user-photo(
+                src=`/img/users/${user.photo}`,
+                alt='User Photo'
+              )
+              input#photo(
+                type='file',
+                accept='image/jpeg,image/jpg,image/png',
+                style='display: none',
+                onchange='previewPhoto(this)'
+              )
+              label.btn-text(for='photo') Choose new photo
+            .form__group
+              label.form__label(for='name') Name
+              input#name.form__input(type='text', value=`${user.firstName} ${user.lastName}`, required='')
+
+            .form__group.ma-bt-md
+              label.form__label(for='email') Email address
+              input#email.form__input(
+                type='email',
+                value=user.email,
+                required=''
+              )
+            .form__group.right
+              button.btn.btn--small.btn--green(type='submit') Save settings
+      // Security & Password
+      .settings-section
+        .section-header(onclick='toggleSection(this)')
+          .section-title
+            .section-icon
+              svg(viewbox='0 0 24 24')
+                path(
+                  d='M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z'
+                )
+            h2.heading-secondary Password change
+          svg.section-toggle(viewbox='0 0 24 24')
+            path(d='M7 10l5 5 5-5z')
+        .section-content
+          form.form.form-user-password
+            .form__group
+              label.form__label(for='password-current') Current password
+              input#password-current.form__input(
+                type='password',
+                placeholder='••••••••',
+                required='',
+                minlength='8'
+              )
+            .form__group
+              label.form__label(for='password') New password
+              input#password.form__input(
+                type='password',
+                placeholder='••••••••',
+                required='',
+                minlength='8'
+              )
+            .form__group.ma-bt-lg
+              label.form__label(for='password-confirm') Confirm password
+              input#password-confirm.form__input(
+                type='password',
+                placeholder='••••••••',
+                required='',
+                minlength='8'
+              )
+            .form__group
+              .form__buttons
+                button.btn.btn--small.btn--green(type='submit') Save password
+script.
+  // Toggle section open/close
+  function toggleSection(header) {
+    const content = header.nextElementSibling;
+    const toggle = header.querySelector('.section-toggle');
+    content.classList.toggle('active');
+    toggle.classList.toggle('active');
+  }
+
+  // Photo preview
+  function previewPhoto(input) {
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        document.querySelector('.form__user-photo').src = e.target.result;
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  // Form submissions (استثني password form)
+  document.querySelectorAll('form:not(.form-user-password)').forEach((form) => {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      if (this.classList.contains('form-user-password')) {
+        const newPass = document.getElementById('password').value;
+        const confirmPass = document.getElementById('password-confirm').value;
+        if (newPass !== confirmPass) {
+          alert('Passwords do not match!');
+          return;
+        }
+      }
+      //- alert('Settings saved successfully! ✓');
+      // Close the section after saving
+      const section = this.closest('.section-content');
+      if (section && section.classList.contains('active')) {
+        const header = section.previousElementSibling;
+        toggleSection(header);
+      }
+    });
+  });
+script(type='module', src='/dist/index.js')

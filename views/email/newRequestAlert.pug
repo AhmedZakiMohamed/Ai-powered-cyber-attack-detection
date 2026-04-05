@@ -1,0 +1,25 @@
+doctype html
+html
+  head
+    meta(name='viewport', content='width=device-width')
+    meta(http-equiv='Content-Type', content='text/html; charset=UTF-8')
+    title= subject
+    style.
+      .body { background-color: #f6f6f6; font-family: sans-serif; padding: 20px; }
+      .container { background: #ffffff; max-width: 600px; margin: 0 auto; padding: 30px; border-radius: 8px; border-top: 5px solid #0275d8; }
+      .header { color: #333; font-size: 20px; font-weight: bold; margin-bottom: 20px; }
+      .info-box { background: #f8f9fa; border: 1px solid #e9ecef; padding: 15px; border-radius: 5px; margin: 20px 0; }
+      .btn { background-color: #0275d8; color: white; padding: 12px 20px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold; }
+      .footer { color: #999; font-size: 12px; text-align: center; margin-top: 20px; }
+  body.body
+    .container
+      .header 🔔 New Access Request
+      p Hi Admin,
+      p A new user has requested access to the AI Defense System. Here are the details:
+      .info-box
+        p(style="margin:5px 0;") 👤 **Name:** #{firstName} #{lastName}
+        p(style="margin:5px 0;") 📧 **Email:** #{email}
+        p(style="margin:5px 0;") 🕒 **Date:** #{new Date().toLocaleString()}
+      p Please log in to your dashboard to approve or decline this request.
+      a.btn(href=`${url}`) Review Requests Dashboard
+      p.footer System automated notification.

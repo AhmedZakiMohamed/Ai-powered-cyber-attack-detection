@@ -1,0 +1,694 @@
+doctype html
+html(lang='en')
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport' content='width=device-width, initial-scale=1.0')
+    title CyberGuard - Manage Users
+    script(src='https://cdn.tailwindcss.com')
+    link(rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css')
+    style.
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+      * {
+        font-family: "Inter", sans-serif;
+      }
+      body {
+        background: #f0f6fa;
+        color: #1e293b;
+        margin: 0;
+        padding: 0;
+      }
+      .dashboard-container {
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+      }
+      .sidebar {
+        background: #2550c1;
+        border-right: 1px solid #60a5fa;
+        box-shadow: 4px 0 24px rgba(59, 130, 246, 0.2);
+        width: 256px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .main-content {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+      }
+      .card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #cbd5e1;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(148, 163, 184, 0.1);
+      }
+      .nav-item {
+        transition: all 0.3s ease;
+      }
+      .nav-item:hover {
+        background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
+        transform: translateX(4px);
+      }
+      .nav-item.active {
+        background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+      }
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0;
+        overflow-y: auto;
+      }
+      .modal.active {
+        display: flex;
+      }
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      .table-row:hover {
+        background: #f1f5f9;
+      }
+  
+  body
+    .dashboard-container
+      // Sidebar
+      aside.sidebar
+        .p-6.border-b(class='border-blue-400/30')
+          .flex.items-center.gap-3
+            .w-12.h-12.backdrop-blur-sm.rounded-xl.flex.items-center.justify-center.shadow-lg(class='bg-white/20')
+              i.fas.fa-shield-halved.text-white.text-xl
+            div
+              h1.font-bold.text-xl.text-white CyberGuard
+              p.text-xs.text-blue-100 CyberAttack Identification
+        
+        nav.flex-1.p-4
+          ul.space-y-3
+            li
+              a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='/dashboard')
+                i.fas.fa-chart-line.w-5
+                span.font-medium Dashboard
+            li
+              a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='/real-time-alerts')
+                i.fas.fa-bell.w-5
+                span.font-medium Real time Alerts
+            li
+              a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='/attack-history')
+                i.fas.fa-clock-rotate-left.w-5
+                span.font-medium Attack History
+            li
+              a.nav-item.active.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='/manage-users')
+                i.fas.fa-users.w-5
+                span.font-medium Manage Users
+            li
+              a.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white.transition-all(class='hover:bg-red-600/30' href='/api/users/logout')
+                i.fas.fa-right-from-bracket.w-5
+                span.font-medium Logout
+      
+      // Main Content
+      main.main-content
+        // Header
+        header.backdrop-blur-xl.border-b.border-slate-200.px-6.py-5.sticky.top-0.z-10.shadow-sm(class='bg-white/80')
+          .flex.items-center.justify-between
+            div
+              h2.text-2xl.font-bold.text-slate-800 Manage Users
+              p.text-sm.text-slate-600.font-medium Add, edit, and manage user accounts and permissions
+            button.px-5.bg-gradient-to-r.from-blue-600.to-blue-700.rounded-xl.text-sm.font-semibold.text-white.flex.items-center.gap-2.shadow-lg.transition-all(onclick='openAddModal()' class='py-2.5 hover:from-blue-700 hover:to-blue-800')
+              i.fas.fa-plus
+              |  Add New User
+        
+        // Content
+        .p-6(class='lg:p-8')
+          // Statistics Cards
+          .grid.grid-cols-1.gap-6.mb-8(class='md:grid-cols-3')
+            .card.p-6
+              .flex.items-center.justify-between.mb-3
+                span.text-slate-600.text-sm.font-medium Total Users
+                i.fas.fa-users.text-blue-600.text-xl
+              p#stat-total.text-4xl.font-bold.text-slate-800 0
+            .card.p-6
+              .flex.items-center.justify-between.mb-3
+                span.text-slate-600.text-sm.font-medium Admins
+                i.fas.fa-user-shield.text-purple-600.text-xl
+              p#stat-admins.text-4xl.font-bold.text-purple-600 0
+            .card.p-6
+              .flex.items-center.justify-between.mb-3
+                span.text-slate-600.text-sm.font-medium Analysts
+                i.fas.fa-user-check.text-green-600.text-xl
+              p#stat-analysts.text-4xl.font-bold.text-green-600 0
+          
+          // Filters
+          .card.p-6.mb-6
+            .flex.flex-wrap.items-center.gap-4
+              .flex.items-center.gap-2
+                label.text-sm.text-slate-600.font-medium Role:
+                select#filter-role.bg-white.border.border-slate-300.rounded-xl.px-4.text-sm.font-medium.text-slate-700(class='py-2.5 focus:outline-none focus:border-blue-500')
+                  option All Roles
+                  option Admin
+                  option Security Analyst
+              .flex.items-center.gap-2
+                label.text-sm.text-slate-600.font-medium Access:
+                select#filter-access.bg-white.border.border-slate-300.rounded-xl.px-4.text-sm.font-medium.text-slate-700(class='py-2.5 focus:outline-none focus:border-blue-500')
+                  option All Access
+                  option Full Access
+                  option Restricted
+                  option Read Only
+              .flex-1
+              .relative
+                i.fas.fa-search.absolute.left-4.text-slate-400(class='top-1/2 -translate-y-1/2')
+                input#search-input.bg-white.border.border-slate-300.rounded-xl.pl-12.pr-4.text-sm.w-72(type='text' placeholder='Search users...' class='py-2.5 focus:outline-none focus:border-blue-500')
+          
+          // Users Table
+          .card.overflow-hidden
+            .overflow-x-auto
+              table.w-full
+                thead
+                  tr.bg-slate-50.border-b.border-slate-200
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm
+                      input#select-all.rounded.bg-white.border-slate-300(type='checkbox')
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm User
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm Email
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm Role
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm Access Level
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm Last Login
+                    th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm Actions
+                tbody#users-tbody.divide-y.divide-slate-100
+                  // Users will be rendered here
+            
+            // Pagination
+            .p-6.border-t.border-slate-200.flex.items-center.justify-between
+              .flex.items-center.gap-4
+                p#pagination-info.text-sm.text-slate-600.font-medium Showing 0-0 of 0 users
+                select#items-per-page.bg-white.border.border-slate-300.rounded-xl.px-3.text-sm.font-medium(class='py-1.5 focus:outline-none focus:border-blue-500')
+                  option(value='10') 10 per page
+                  option(value='25') 25 per page
+                  option(value='50') 50 per page
+              #pagination-buttons.flex.items-center.gap-2
+                // Pagination buttons will be rendered here
+
+    // Add User Modal
+    #addUserModal.modal
+      .bg-white.rounded-3xl.w-full.max-w-lg.mx-4.overflow-hidden.shadow-2xl.border.border-slate-200
+        .p-8.border-b.border-slate-200.flex.items-center.justify-between
+          h3.text-2xl.font-bold.text-slate-800 Add New User
+          button.p-2.rounded-xl.transition-colors(onclick="closeModal('addUserModal')" class='hover:bg-slate-100')
+            i.fas.fa-times.text-slate-600
+        .p-8.space-y-5
+          div
+            label.block.text-sm.text-slate-600.font-semibold.mb-2 First Name
+            input#add-firstname.w-full.bg-white.border.border-slate-300.rounded-xl.px-4.py-3.text-sm.font-medium(type='text' placeholder='Enter first name' class='focus:outline-none focus:border-blue-500')
+          div
+            label.block.text-sm.text-slate-600.font-semibold.mb-2 Last Name
+            input#add-lastname.w-full.bg-white.border.border-slate-300.rounded-xl.px-4.py-3.text-sm.font-medium(type='text' placeholder='Enter last name' class='focus:outline-none focus:border-blue-500')
+          div
+            label.block.text-sm.text-slate-600.font-semibold.mb-2 Email Address
+            input#add-email.w-full.bg-white.border.border-slate-300.rounded-xl.px-4.py-3.text-sm.font-medium(type='email' placeholder='user@company.com' class='focus:outline-none focus:border-blue-500')
+          div
+            label.block.text-sm.text-slate-600.font-semibold.mb-2 Password
+            input#add-password.w-full.bg-white.border.border-slate-300.rounded-xl.px-4.py-3.text-sm.font-medium(type='password' placeholder='Enter secure password' class='focus:outline-none focus:border-blue-500')
+          div
+            label.block.text-sm.text-slate-600.font-semibold.mb-2 Role
+            select#add-role.w-full.bg-white.border.border-slate-300.rounded-xl.px-4.py-3.text-sm.font-medium(class='focus:outline-none focus:border-blue-500')
+              option(value='') Select Role
+              option Admin
+              option Security Analyst
+          div
+            label.block.text-sm.text-slate-600.font-semibold.mb-2 Access Level
+            select#add-access.w-full.bg-white.border.border-slate-300.rounded-xl.px-4.py-3.text-sm.font-medium(class='focus:outline-none focus:border-blue-500')
+              option(value='') Select Access Level
+              option Full Access
+              option Restricted
+              option Read Only
+        .p-8.border-t.border-slate-200.flex.items-center.justify-end.gap-3
+          button.px-6.py-3.bg-slate-100.rounded-xl.text-sm.font-semibold.text-slate-700.transition-all(onclick="closeModal('addUserModal')" class='hover:bg-slate-200')
+            | Cancel
+          button.px-6.py-3.bg-gradient-to-r.from-blue-600.to-blue-700.rounded-xl.text-sm.font-semibold.text-white.shadow-lg.transition-all(onclick='addUser()' class='hover:from-blue-700 hover:to-blue-800')
+            | Add User
+
+    // Update User Modal
+    #updateUserModal.modal
+      .bg-white.rounded-3xl.w-full.max-w-lg.mx-4.overflow-hidden.shadow-2xl.border.border-slate-200
+        .p-8.border-b.border-slate-200.flex.items-center.justify-between
+          h3.text-2xl.font-bold.text-slate-800 Update User
+          button.p-2.rounded-xl.transition-colors(onclick="closeModal('updateUserModal')" class='hover:bg-slate-100')
+            i.fas.fa-times.text-slate-600
+        .p-8.space-y-5
+          input#update-id(type='hidden')
+          div
+            label.block.text-sm.text-slate-600.font-semibold.mb-2 First Name
+            input#update-firstname.w-full.bg-white.border.border-slate-300.rounded-xl.px-4.py-3.text-sm.font-medium(type='text' placeholder='Enter first name' class='focus:outline-none focus:border-blue-500')
+          div
+            label.block.text-sm.text-slate-600.font-semibold.mb-2 Last Name
+            input#update-lastname.w-full.bg-white.border.border-slate-300.rounded-xl.px-4.py-3.text-sm.font-medium(type='text' placeholder='Enter last name' class='focus:outline-none focus:border-blue-500')
+          div
+            label.block.text-sm.text-slate-600.font-semibold.mb-2 Email Address
+            input#update-email.w-full.bg-white.border.border-slate-300.rounded-xl.px-4.py-3.text-sm.font-medium(type='email' placeholder='user@company.com' class='focus:outline-none focus:border-blue-500')
+          div
+            label.block.text-sm.text-slate-600.font-semibold.mb-2 Role
+            select#update-role.w-full.bg-white.border.border-slate-300.rounded-xl.px-4.py-3.text-sm.font-medium(class='focus:outline-none focus:border-blue-500')
+              option Admin
+              option Security Analyst
+          div
+            label.block.text-sm.text-slate-600.font-semibold.mb-2 Access Level
+            select#update-access.w-full.bg-white.border.border-slate-300.rounded-xl.px-4.py-3.text-sm.font-medium(class='focus:outline-none focus:border-blue-500')
+              option Full Access
+              option Restricted
+              option Read Only
+        .p-8.border-t.border-slate-200.flex.items-center.justify-end.gap-3
+          button.px-6.py-3.bg-slate-100.rounded-xl.text-sm.font-semibold.text-slate-700.transition-all(onclick="closeModal('updateUserModal')" class='hover:bg-slate-200')
+            | Cancel
+          button.px-6.py-3.bg-gradient-to-r.from-blue-600.to-blue-700.rounded-xl.text-sm.font-semibold.text-white.shadow-lg.transition-all(onclick='updateUser()' class='hover:from-blue-700 hover:to-blue-800')
+            | Update User
+
+    script.
+      // Users data
+      let users = [
+        {
+          id: 1,
+          firstName: "John",
+          lastName: "Smith",
+          email: "john.smith@company.com",
+          role: "Admin",
+          access: "Full Access",
+          lastLogin: "Dec 1, 2024 15:30",
+          initials: "JS",
+          color: "blue",
+        },
+        {
+          id: 2,
+          firstName: "Emily",
+          lastName: "Martinez",
+          email: "emily.m@company.com",
+          role: "Security Analyst",
+          access: "Full Access",
+          lastLogin: "Dec 1, 2024 14:15",
+          initials: "EM",
+          color: "green",
+        },
+        {
+          id: 3,
+          firstName: "Michael",
+          lastName: "Chen",
+          email: "m.chen@company.com",
+          role: "Admin",
+          access: "Full Access",
+          lastLogin: "Nov 30, 2024 18:45",
+          initials: "MC",
+          color: "purple",
+        },
+        {
+          id: 4,
+          firstName: "David",
+          lastName: "Wilson",
+          email: "d.wilson@company.com",
+          role: "Security Analyst",
+          access: "Restricted",
+          lastLogin: "Nov 29, 2024 16:00",
+          initials: "DW",
+          color: "red",
+        },
+        {
+          id: 5,
+          firstName: "James",
+          lastName: "Taylor",
+          email: "j.taylor@company.com",
+          role: "Security Analyst",
+          access: "Full Access",
+          lastLogin: "Nov 27, 2024 13:45",
+          initials: "JT",
+          color: "indigo",
+        },
+      ];
+
+      let filteredUsers = [...users];
+      let currentPage = 1;
+      let itemsPerPage = 10;
+      let nextId = 6;
+
+      // Initialize
+      document.addEventListener("DOMContentLoaded", function () {
+        updateStats();
+        renderUsers();
+
+        // Event listeners
+        document.getElementById("filter-role").addEventListener("change", applyFilters);
+        document.getElementById("filter-access").addEventListener("change", applyFilters);
+        document.getElementById("search-input").addEventListener("input", applyFilters);
+        document.getElementById("items-per-page").addEventListener("change", function () {
+          itemsPerPage = parseInt(this.value);
+          currentPage = 1;
+          renderUsers();
+        });
+        document.getElementById("select-all").addEventListener("change", function () {
+          const checkboxes = document.querySelectorAll('tbody input[type="checkbox"]');
+          checkboxes.forEach((cb) => (cb.checked = this.checked));
+        });
+      });
+
+      function updateStats() {
+        const stats = {
+          total: users.length,
+          admins: users.filter((u) => u.role === "Admin").length,
+          analysts: users.filter((u) => u.role === "Security Analyst").length,
+        };
+        document.getElementById("stat-total").textContent = stats.total;
+        document.getElementById("stat-admins").textContent = stats.admins;
+        document.getElementById("stat-analysts").textContent = stats.analysts;
+      }
+
+      function applyFilters() {
+        const roleFilter = document.getElementById("filter-role").value;
+        const accessFilter = document.getElementById("filter-access").value;
+        const searchQuery = document.getElementById("search-input").value.toLowerCase();
+
+        filteredUsers = users.filter((user) => {
+          const matchesRole = roleFilter === "All Roles" || user.role === roleFilter;
+          const matchesAccess = accessFilter === "All Access" || user.access === accessFilter;
+          const matchesSearch =
+            searchQuery === "" ||
+            user.firstName.toLowerCase().includes(searchQuery) ||
+            user.lastName.toLowerCase().includes(searchQuery) ||
+            user.email.toLowerCase().includes(searchQuery);
+          return matchesRole && matchesAccess && matchesSearch;
+        });
+
+        currentPage = 1;
+        renderUsers();
+      }
+
+      function renderUsers() {
+        const tbody = document.getElementById("users-tbody");
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const pageUsers = filteredUsers.slice(startIndex, endIndex);
+
+        if (pageUsers.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="p-12 text-center">
+                <i class="fas fa-users text-6xl text-slate-300 mb-4"></i>
+                <p class="text-slate-600 font-medium">No users found</p>
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = pageUsers.map((user) => createUserRow(user)).join("");
+        }
+
+        updatePagination();
+      }
+
+      function createUserRow(user) {
+        const roleColors = {
+          Admin: { bg: "bg-purple-100", text: "text-purple-700", border: "border-purple-200" },
+          "Security Analyst": { bg: "bg-blue-100", text: "text-blue-700", border: "border-blue-200" },
+        };
+        const accessColors = {
+          "Full Access": { bg: "bg-green-100", text: "text-green-700", border: "border-green-200" },
+          Restricted: { bg: "bg-yellow-100", text: "text-yellow-700", border: "border-yellow-200" },
+          "Read Only": { bg: "bg-blue-100", text: "text-blue-700", border: "border-blue-200" },
+        };
+
+        const roleColor = roleColors[user.role];
+        const accessColor = accessColors[user.access];
+
+        return `
+          <tr class="table-row cursor-pointer">
+            <td class="py-4 px-4">
+              <input type="checkbox" class="rounded bg-white border-slate-300" />
+            </td>
+            <td class="py-4 px-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-${user.color}-100 rounded-full flex items-center justify-center">
+                  <span class="font-bold text-${user.color}-600">${user.initials}</span>
+                </div>
+                <div>
+                  <p class="font-bold text-slate-800">${user.firstName} ${user.lastName}</p>
+                  <p class="text-xs text-slate-500">ID: USR-${String(user.id).padStart(3, "0")}</p>
+                </div>
+              </div>
+            </td>
+            <td class="py-4 px-4 font-medium text-slate-700">${user.email}</td>
+            <td class="py-4 px-4">
+              <span class="px-3 py-1 ${roleColor.bg} ${roleColor.text} rounded-full text-xs font-bold border ${roleColor.border}">
+                ${user.role}
+              </span>
+            </td>
+            <td class="py-4 px-4">
+              <span class="px-3 py-1 ${accessColor.bg} ${accessColor.text} rounded-full text-xs font-bold border ${accessColor.border}">
+                ${user.access}
+              </span>
+            </td>
+            <td class="py-4 px-4 text-slate-600 font-medium">${user.lastLogin}</td>
+            <td class="py-4 px-4">
+              <button onclick="openUpdateModal(${user.id})" class="p-2 hover:bg-slate-100 rounded-lg transition-colors" title="Edit User">
+                <i class="fas fa-edit text-blue-600"></i>
+              </button>
+              <button onclick="deleteUser(${user.id})" class="p-2 hover:bg-slate-100 rounded-lg transition-colors" title="Delete User">
+                <i class="fas fa-trash text-red-600"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }
+
+      function updatePagination() {
+        const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+        const container = document.getElementById("pagination-buttons");
+
+        let buttonsHTML = `
+          <button onclick="changePage(${currentPage - 1})"
+            class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            ${currentPage === 1 ? "disabled" : ""}>
+            <i class="fas fa-chevron-left text-slate-600"></i>
+          </button>
+        `;
+
+        for (let i = 1; i <= totalPages; i++) {
+          if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+            buttonsHTML += `
+              <button onclick="changePage(${i})"
+                class="px-4 py-2.5 ${i === currentPage ? "bg-blue-600 text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-700"} rounded-xl text-sm font-semibold">
+                ${i}
+              </button>
+            `;
+          } else if (i === currentPage - 2 || i === currentPage + 2) {
+            buttonsHTML += `<span class="px-2 text-slate-400">...</span>`;
+          }
+        }
+
+        buttonsHTML += `
+          <button onclick="changePage(${currentPage + 1})"
+            class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            ${currentPage === totalPages || totalPages === 0 ? "disabled" : ""}>
+            <i class="fas fa-chevron-right text-slate-600"></i>
+          </button>
+        `;
+
+        container.innerHTML = buttonsHTML;
+
+        // Update pagination info
+        const startIndex = (currentPage - 1) * itemsPerPage + 1;
+        const endIndex = Math.min(currentPage * itemsPerPage, filteredUsers.length);
+        document.getElementById("pagination-info").textContent =
+          `Showing ${filteredUsers.length === 0 ? 0 : startIndex}-${endIndex} of ${filteredUsers.length} users`;
+      }
+
+      function changePage(page) {
+        const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+        if (page >= 1 && page <= totalPages) {
+          currentPage = page;
+          renderUsers();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      function openAddModal() {
+        document.getElementById("add-firstname").value = "";
+        document.getElementById("add-lastname").value = "";
+        document.getElementById("add-email").value = "";
+        document.getElementById("add-password").value = "";
+        document.getElementById("add-role").value = "";
+        document.getElementById("add-access").value = "";
+        openModal("addUserModal");
+      }
+
+      function addUser() {
+        const firstName = document.getElementById("add-firstname").value.trim();
+        const lastName = document.getElementById("add-lastname").value.trim();
+        const email = document.getElementById("add-email").value.trim();
+        const password = document.getElementById("add-password").value;
+        const role = document.getElementById("add-role").value;
+        const access = document.getElementById("add-access").value;
+
+        if (!firstName || !lastName || !email || !password || !role || !access) {
+          showNotification("error", "Please fill in all fields");
+          return;
+        }
+
+        if (!validateEmail(email)) {
+          showNotification("error", "Please enter a valid email address");
+          return;
+        }
+
+        if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+          showNotification("error", "A user with this email already exists");
+          return;
+        }
+
+        const colors = ["blue", "green", "purple", "orange", "red", "teal", "indigo", "pink"];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const initials = firstName.charAt(0).toUpperCase() + lastName.charAt(0).toUpperCase();
+
+        const newUser = {
+          id: nextId++,
+          firstName,
+          lastName,
+          email,
+          role,
+          access,
+          lastLogin: "Never",
+          initials,
+          color,
+        };
+
+        users.unshift(newUser);
+        applyFilters();
+        updateStats();
+        closeModal("addUserModal");
+        showNotification("success", `User ${firstName} ${lastName} has been added successfully`);
+      }
+
+      function openUpdateModal(userId) {
+        const user = users.find((u) => u.id === userId);
+        if (!user) return;
+
+        document.getElementById("update-id").value = user.id;
+        document.getElementById("update-firstname").value = user.firstName;
+        document.getElementById("update-lastname").value = user.lastName;
+        document.getElementById("update-email").value = user.email;
+        document.getElementById("update-role").value = user.role;
+        document.getElementById("update-access").value = user.access;
+        openModal("updateUserModal");
+      }
+
+      function updateUser() {
+        const userId = parseInt(document.getElementById("update-id").value);
+        const firstName = document.getElementById("update-firstname").value.trim();
+        const lastName = document.getElementById("update-lastname").value.trim();
+        const email = document.getElementById("update-email").value.trim();
+        const role = document.getElementById("update-role").value;
+        const access = document.getElementById("update-access").value;
+
+        if (!firstName || !lastName || !email || !role || !access) {
+          showNotification("error", "Please fill in all fields");
+          return;
+        }
+
+        if (!validateEmail(email)) {
+          showNotification("error", "Please enter a valid email address");
+          return;
+        }
+
+        if (users.some((u) => u.id !== userId && u.email.toLowerCase() === email.toLowerCase())) {
+          showNotification("error", "A user with this email already exists");
+          return;
+        }
+
+        const userIndex = users.findIndex((u) => u.id === userId);
+        if (userIndex !== -1) {
+          users[userIndex] = {
+            ...users[userIndex],
+            firstName,
+            lastName,
+            email,
+            role,
+            access,
+            initials: firstName.charAt(0).toUpperCase() + lastName.charAt(0).toUpperCase(),
+          };
+          applyFilters();
+          updateStats();
+          closeModal("updateUserModal");
+          showNotification("success", `User ${firstName} ${lastName} has been updated successfully`);
+        }
+      }
+
+      function deleteUser(userId) {
+        const user = users.find((u) => u.id === userId);
+        if (!user) return;
+
+        if (confirm(`Are you sure you want to delete ${user.firstName} ${user.lastName}?`)) {
+          users = users.filter((u) => u.id !== userId);
+          applyFilters();
+          updateStats();
+          showNotification("success", `User ${user.firstName} ${user.lastName} has been deleted`);
+        }
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add("active");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("active");
+        document.body.style.overflow = "auto";
+      }
+
+      function validateEmail(email) {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email);
+      }
+
+      function showNotification(type, message) {
+        const colors = {
+          success: "bg-green-600",
+          error: "bg-red-600",
+          info: "bg-blue-600",
+        };
+        const icons = {
+          success: "fa-check-circle",
+          error: "fa-exclamation-circle",
+          info: "fa-info-circle",
+        };
+
+        const notification = document.createElement("div");
+        notification.className = `fixed top-4 right-4 ${colors[type]} text-white px-6 py-4 rounded-2xl shadow-2xl z-[200]`;
+        notification.innerHTML = `
+          <div class="flex items-center gap-3">
+            <i class="fas ${icons[type]} text-xl"></i>
+            <div>
+              <p class="font-bold">${message}</p>
+            </div>
+            <button onclick="this.parentElement.parentElement.remove()" class="ml-4">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        `;
+        document.body.appendChild(notification);
+        setTimeout(() => notification.remove(), 5000);
+      }
+
+      // Close modal when clicking outside
+      document.addEventListener("click", function (e) {
+        if (e.target.classList.contains("modal")) {
+          e.target.classList.remove("active");
+          document.body.style.overflow = "auto";
+        }
+      });

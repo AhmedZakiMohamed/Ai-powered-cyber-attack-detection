@@ -1,0 +1,972 @@
+doctype html
+head
+  meta(charset='UTF-8')
+  meta(name='viewport' content='width=device-width, initial-scale=1.0')
+  title CyberGuard - Attack Details
+  script(src='https://cdn.tailwindcss.com')
+  link(rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css')
+  script(src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+  script(src='https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js')
+  style.
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+    * {
+    font-family: "Inter", sans-serif;
+    }
+    body {
+    background: #f0f6fa;
+    color: #1e293b;
+    }
+    .sidebar {
+    background: #2550c1;
+    border-right: 1px solid #60a5fa;
+    box-shadow: 4px 0 24px rgba(59, 130, 246, 0.2);
+    }
+    .card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(148, 163, 184, 0.1);
+    }
+    .nav-item {
+    transition: all 0.3s ease;
+    }
+    .nav-item:hover {
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
+    transform: translateX(4px);
+    }
+    .nav-item.active {
+    background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+    .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 40;
+    backdrop-filter: blur(4px);
+    }
+    .sidebar-overlay.active {
+    display: block;
+    }
+    @media (max-width: 1024px) {
+    .sidebar {
+    position: fixed;
+    left: -100%;
+    top: 0;
+    bottom: 0;
+    z-index: 50;
+    transition: left 0.3s ease;
+    }
+    .sidebar.open {
+    left: 0;
+    }
+    }
+    ::-webkit-scrollbar {
+    width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+    }
+    .feature-card {
+    transition: all 0.3s ease;
+    }
+    .feature-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.15);
+    }
+    .category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    }
+    .value-display {
+    background: #f8fafc;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-top: 8px;
+    border: 1px solid #e2e8f0;
+    }
+#sidebarOverlay.sidebar-overlay(onclick='toggleSidebar()')
+aside#sidebar.sidebar.w-64.flex.flex-col
+  .p-6.border-b.flex.items-center.gap-3(class='border-blue-400/30')
+    .w-12.h-12.backdrop-blur-sm.rounded-xl.flex.items-center.justify-center.shadow-lg(class='bg-white/20')
+      i.fas.fa-shield-halved.text-white.text-xl
+    div
+      h1.font-bold.text-xl.text-white CyberGuard
+      p.text-xs.text-blue-100 CyberAttack Identification
+    button.ml-auto.text-white(class='lg:hidden hover:text-blue-100' onclick='toggleSidebar()')
+      i.fas.fa-times.text-xl
+  nav.flex-1.p-4
+    ul.space-y-3
+      li
+        a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='Dashboard.html')
+          i.fas.fa-chart-line.w-5
+          span.font-medium Dashboard
+      li
+        a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='Real Time Alerts.html')
+          i.fas.fa-bell.w-5
+          span.font-medium Real time Alerts
+      li
+        a.nav-item.active.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='Attack Details.html')
+          i.fas.fa-shield.w-5
+          span.font-medium Attack Details
+      li
+        a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='Attack History.html')
+          i.fas.fa-clock-rotate-left.w-5
+          span.font-medium Attack History
+      li
+        a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='Manage Users.html')
+          i.fas.fa-users.w-5
+          span.font-medium Manage Users
+      li
+        a.w-full.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white.transition-all(href='login.html' class='hover:bg-red-600/30')
+          i.fas.fa-right-from-bracket.w-5
+          span.font-medium Logout
+main.flex-1.overflow-auto
+  header.backdrop-blur-xl.border-b.border-slate-200.px-6.py-5.sticky.top-0.z-10.shadow-sm(class='bg-white/80')
+    .flex.items-center.justify-between
+      .flex.items-center.gap-4
+        button.p-2.rounded-lg.transition-colors(onclick='toggleSidebar()' class='lg:hidden hover:bg-blue-50')
+          i.fas.fa-bars.text-blue-600.text-lg
+        div
+          h2.text-2xl.font-bold.text-slate-800 Attack Details
+          p.text-sm.text-blue-600
+            | Network Flows Features Analysis
+      .flex.items-center.gap-3
+        .relative
+          button#exportButton.px-6.py-3.bg-blue-600.text-white.rounded-xl.transition-colors.text-sm.font-semibold.flex.items-center.gap-2.shadow-md(class='hover:bg-blue-700')
+            i.fas.fa-download
+            span Export History
+          #exportMenu.hidden.absolute.right-0.mt-3.w-72.bg-white.rounded-2xl.shadow-2xl.border.border-slate-100.overflow-hidden.z-20
+            button#exportCSVBtn.w-full.px-5.py-4.text-left.transition-colors.flex.items-start.gap-4.border-b.border-slate-100(class='hover:bg-gray-50')
+              .w-10.h-10.bg-green-50.rounded-lg.flex.items-center.justify-center.flex-shrink-0.mt-1
+                i.fas.fa-file-csv.text-green-600.text-lg
+              .flex-1
+                .font-semibold.text-slate-900.text-base
+                  | Export as CSV
+                .text-sm.text-slate-500(class='mt-0.5')
+                  | Spreadsheet format
+            button#exportJSONBtn.w-full.px-5.py-4.text-left.transition-colors.flex.items-start.gap-4.border-b.border-slate-100(class='hover:bg-gray-50')
+              .w-10.h-10.bg-blue-50.rounded-lg.flex.items-center.justify-center.flex-shrink-0.mt-1
+                i.fas.fa-code.text-blue-600.text-lg
+              .flex-1
+                .font-semibold.text-slate-900.text-base
+                  | Export as JSON
+                .text-sm.text-slate-500(class='mt-0.5')
+                  | Structured data format
+            button#exportPDFBtn.w-full.px-5.py-4.text-left.transition-colors.flex.items-start.gap-4(class='hover:bg-gray-50')
+              .w-10.h-10.bg-red-50.rounded-lg.flex.items-center.justify-center.flex-shrink-0.mt-1
+                i.fas.fa-file-pdf.text-red-600.text-lg
+              .flex-1
+                .font-semibold.text-slate-900.text-base
+                  | Export as PDF
+                .text-sm.text-slate-500(class='mt-0.5')
+                  | Print-ready document
+  .p-6(class='lg:p-8')
+    .grid.grid-cols-1.gap-6.mb-8(class='sm:grid-cols-2 lg:grid-cols-4')
+      .card.p-6.bg-gradient-to-br.from-blue-50.to-white.border-blue-200
+        .flex.items-center.justify-between.mb-3
+          .w-12.h-12.bg-blue-100.rounded-xl.flex.items-center.justify-center
+            i.fas.fa-network-wired.text-blue-600.text-xl
+        h3.text-2xl.font-bold.text-slate-800 74
+        p.text-slate-600.text-sm.font-medium Total Features
+      .card.p-6.bg-gradient-to-br.from-purple-50.to-white.border-purple-200
+        .flex.items-center.justify-between.mb-3
+          .w-12.h-12.bg-purple-100.rounded-xl.flex.items-center.justify-center
+            i.fas.fa-exchange-alt.text-purple-600.text-xl
+        h3.text-2xl.font-bold.text-slate-800 5
+        p.text-slate-600.text-sm.font-medium Categories
+      .card.p-6.bg-gradient-to-br.from-emerald-50.to-white.border-emerald-200
+        .flex.items-center.justify-between.mb-3
+          .w-12.h-12.bg-emerald-100.rounded-xl.flex.items-center.justify-center
+            i.fas.fa-flag.text-emerald-600.text-xl
+        h3.text-2xl.font-bold.text-slate-800 11
+        p.text-slate-600.text-sm.font-medium Flag Features
+      .card.p-6.bg-gradient-to-br.from-amber-50.to-white.border-amber-200
+        .flex.items-center.justify-between.mb-3
+          .w-12.h-12.bg-amber-100.rounded-xl.flex.items-center.justify-center
+            i.fas.fa-clock.text-amber-600.text-xl
+        h3.text-2xl.font-bold.text-slate-800 17
+        p.text-slate-600.text-sm.font-medium Timing Features
+    .card.p-6.mb-6
+      .flex.items-center.justify-between.mb-6
+        div
+          h3.text-xl.font-bold.text-slate-800.mb-1
+            | Network Flows Features Analysis
+          p.text-sm.text-slate-600
+            | Detailed analysis of packet characteristics
+        input#searchInput.px-4.py-2.border.border-slate-300.rounded-lg.text-sm(type='text' placeholder='Search features...' class='focus:outline-none focus:ring-2 focus:ring-blue-500' onkeyup='filterFeatures()')
+      #featuresGrid.grid.grid-cols-1.gap-4(class='md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4')
+script.
+  let sidebarOpen = false;
+  const features = [
+  {
+  name: "Dst Port",
+  category: "Basic",
+  icon: "fa-plug",
+  color: "blue",
+  value: 443,
+  },
+  {
+  name: "Protocol",
+  category: "Basic",
+  icon: "fa-code-branch",
+  color: "blue",
+  value: 6,
+  },
+  {
+  name: "Flow Duration",
+  category: "Timing",
+  icon: "fa-clock",
+  color: "amber",
+  value: 5000000,
+  },
+  {
+  name: "Tot Fwd Pkts",
+  category: "Packet",
+  icon: "fa-arrow-right",
+  color: "green",
+  value: 1200,
+  },
+  {
+  name: "Tot Bwd Pkts",
+  category: "Packet",
+  icon: "fa-arrow-left",
+  color: "green",
+  value: 1100,
+  },
+  {
+  name: "TotLen Fwd Pkts",
+  category: "Packet",
+  icon: "fa-ruler-horizontal",
+  color: "green",
+  value: 2500000,
+  },
+  {
+  name: "TotLen Bwd Pkts",
+  category: "Packet",
+  icon: "fa-ruler-horizontal",
+  color: "green",
+  value: 2400000,
+  },
+  {
+  name: "Fwd Pkt Len Max",
+  category: "Packet",
+  icon: "fa-arrow-up",
+  color: "green",
+  value: 1500,
+  },
+  {
+  name: "Fwd Pkt Len Min",
+  category: "Packet",
+  icon: "fa-arrow-down",
+  color: "green",
+  value: 100,
+  },
+  {
+  name: "Fwd Pkt Len Mean",
+  category: "Packet",
+  icon: "fa-chart-line",
+  color: "green",
+  value: 1200,
+  },
+  {
+  name: "Fwd Pkt Len Std",
+  category: "Packet",
+  icon: "fa-wave-square",
+  color: "green",
+  value: 200,
+  },
+  {
+  name: "Bwd Pkt Len Max",
+  category: "Packet",
+  icon: "fa-arrow-up",
+  color: "green",
+  value: 1500,
+  },
+  {
+  name: "Bwd Pkt Len Min",
+  category: "Packet",
+  icon: "fa-arrow-down",
+  color: "green",
+  value: 100,
+  },
+  {
+  name: "Bwd Pkt Len Mean",
+  category: "Packet",
+  icon: "fa-chart-line",
+  color: "green",
+  value: 1100,
+  },
+  {
+  name: "Bwd Pkt Len Std",
+  category: "Packet",
+  icon: "fa-wave-square",
+  color: "green",
+  value: 180,
+  },
+  {
+  name: "Flow IAT Mean",
+  category: "Timing",
+  icon: "fa-stopwatch",
+  color: "amber",
+  value: 4000,
+  },
+  {
+  name: "Flow IAT Std",
+  category: "Timing",
+  icon: "fa-stopwatch",
+  color: "amber",
+  value: 1500,
+  },
+  {
+  name: "Flow IAT Max",
+  category: "Timing",
+  icon: "fa-stopwatch",
+  color: "amber",
+  value: 10000,
+  },
+  {
+  name: "Flow IAT Min",
+  category: "Timing",
+  icon: "fa-stopwatch",
+  color: "amber",
+  value: 200,
+  },
+  {
+  name: "Fwd IAT Tot",
+  category: "Timing",
+  icon: "fa-hourglass-half",
+  color: "amber",
+  value: 3000000,
+  },
+  {
+  name: "Fwd IAT Mean",
+  category: "Timing",
+  icon: "fa-hourglass-half",
+  color: "amber",
+  value: 2500,
+  },
+  {
+  name: "Fwd IAT Std",
+  category: "Timing",
+  icon: "fa-hourglass-half",
+  color: "amber",
+  value: 1000,
+  },
+  {
+  name: "Fwd IAT Max",
+  category: "Timing",
+  icon: "fa-hourglass-half",
+  color: "amber",
+  value: 12000,
+  },
+  {
+  name: "Fwd IAT Min",
+  category: "Timing",
+  icon: "fa-hourglass-half",
+  color: "amber",
+  value: 300,
+  },
+  {
+  name: "Bwd IAT Tot",
+  category: "Timing",
+  icon: "fa-hourglass-end",
+  color: "amber",
+  value: 2900000,
+  },
+  {
+  name: "Bwd IAT Mean",
+  category: "Timing",
+  icon: "fa-hourglass-end",
+  color: "amber",
+  value: 2600,
+  },
+  {
+  name: "Bwd IAT Std",
+  category: "Timing",
+  icon: "fa-hourglass-end",
+  color: "amber",
+  value: 1100,
+  },
+  {
+  name: "Bwd IAT Max",
+  category: "Timing",
+  icon: "fa-hourglass-end",
+  color: "amber",
+  value: 12500,
+  },
+  {
+  name: "Bwd IAT Min",
+  category: "Timing",
+  icon: "fa-hourglass-end",
+  color: "amber",
+  value: 350,
+  },
+  {
+  name: "Fwd PSH Flags",
+  category: "Flags",
+  icon: "fa-flag",
+  color: "purple",
+  value: 0,
+  },
+  {
+  name: "Bwd PSH Flags",
+  category: "Flags",
+  icon: "fa-flag",
+  color: "purple",
+  value: 0,
+  },
+  {
+  name: "Fwd URG Flags",
+  category: "Flags",
+  icon: "fa-flag",
+  color: "purple",
+  value: 0,
+  },
+  {
+  name: "Bwd URG Flags",
+  category: "Flags",
+  icon: "fa-flag",
+  color: "purple",
+  value: 0,
+  },
+  {
+  name: "Fwd Header Len",
+  category: "Packet",
+  icon: "fa-file-code",
+  color: "green",
+  value: 24000,
+  },
+  {
+  name: "Bwd Header Len",
+  category: "Packet",
+  icon: "fa-file-code",
+  color: "green",
+  value: 22000,
+  },
+  {
+  name: "Fwd Pkts/s",
+  category: "Rate",
+  icon: "fa-tachometer-alt",
+  color: "cyan",
+  value: 0.25,
+  },
+  {
+  name: "Bwd Pkts/s",
+  category: "Rate",
+  icon: "fa-tachometer-alt",
+  color: "cyan",
+  value: 0.22,
+  },
+  {
+  name: "Pkt Len Min",
+  category: "Packet",
+  icon: "fa-compress",
+  color: "green",
+  value: 100,
+  },
+  {
+  name: "Pkt Len Max",
+  category: "Packet",
+  icon: "fa-expand",
+  color: "green",
+  value: 1500,
+  },
+  {
+  name: "Pkt Len Mean",
+  category: "Packet",
+  icon: "fa-chart-bar",
+  color: "green",
+  value: 1150,
+  },
+  {
+  name: "Pkt Len Std",
+  category: "Packet",
+  icon: "fa-chart-area",
+  color: "green",
+  value: 220,
+  },
+  {
+  name: "Pkt Len Var",
+  category: "Packet",
+  icon: "fa-signal",
+  color: "green",
+  value: 48400,
+  },
+  {
+  name: "FIN Flag Cnt",
+  category: "Flags",
+  icon: "fa-flag-checkered",
+  color: "purple",
+  value: 1,
+  },
+  {
+  name: "SYN Flag Cnt",
+  category: "Flags",
+  icon: "fa-flag-checkered",
+  color: "purple",
+  value: 1,
+  },
+  {
+  name: "RST Flag Cnt",
+  category: "Flags",
+  icon: "fa-flag-checkered",
+  color: "purple",
+  value: 0,
+  },
+  {
+  name: "PSH Flag Cnt",
+  category: "Flags",
+  icon: "fa-flag-checkered",
+  color: "purple",
+  value: 0,
+  },
+  {
+  name: "ACK Flag Cnt",
+  category: "Flags",
+  icon: "fa-flag-checkered",
+  color: "purple",
+  value: 2300,
+  },
+  {
+  name: "URG Flag Cnt",
+  category: "Flags",
+  icon: "fa-flag-checkered",
+  color: "purple",
+  value: 0,
+  },
+  {
+  name: "CWE Flag Count",
+  category: "Flags",
+  icon: "fa-flag-checkered",
+  color: "purple",
+  value: 0,
+  },
+  {
+  name: "ECE Flag Cnt",
+  category: "Flags",
+  icon: "fa-flag-checkered",
+  color: "purple",
+  value: 0,
+  },
+  {
+  name: "Down/Up Ratio",
+  category: "Rate",
+  icon: "fa-percent",
+  color: "cyan",
+  value: 0.95,
+  },
+  {
+  name: "Pkt Size Avg",
+  category: "Packet",
+  icon: "fa-weight",
+  color: "green",
+  value: 1150,
+  },
+  {
+  name: "Fwd Seg Size Avg",
+  category: "Packet",
+  icon: "fa-compress-arrows-alt",
+  color: "green",
+  value: 1200,
+  },
+  {
+  name: "Bwd Seg Size Avg",
+  category: "Packet",
+  icon: "fa-compress-arrows-alt",
+  color: "green",
+  value: 1100,
+  },
+  {
+  name: "Fwd Byts/b Avg",
+  category: "Rate",
+  icon: "fa-stream",
+  color: "cyan",
+  value: 0,
+  },
+  {
+  name: "Fwd Pkts/b Avg",
+  category: "Rate",
+  icon: "fa-stream",
+  color: "cyan",
+  value: 0,
+  },
+  {
+  name: "Fwd Blk Rate Avg",
+  category: "Rate",
+  icon: "fa-cube",
+  color: "cyan",
+  value: 0,
+  },
+  {
+  name: "Bwd Byts/b Avg",
+  category: "Rate",
+  icon: "fa-stream",
+  color: "cyan",
+  value: 0,
+  },
+  {
+  name: "Bwd Pkts/b Avg",
+  category: "Rate",
+  icon: "fa-stream",
+  color: "cyan",
+  value: 0,
+  },
+  {
+  name: "Bwd Blk Rate Avg",
+  category: "Rate",
+  icon: "fa-cube",
+  color: "cyan",
+  value: 0,
+  },
+  {
+  name: "Subflow Fwd Pkts",
+  category: "Packet",
+  icon: "fa-project-diagram",
+  color: "green",
+  value: 1200,
+  },
+  {
+  name: "Subflow Fwd Byts",
+  category: "Packet",
+  icon: "fa-project-diagram",
+  color: "green",
+  value: 2500000,
+  },
+  {
+  name: "Subflow Bwd Pkts",
+  category: "Packet",
+  icon: "fa-project-diagram",
+  color: "green",
+  value: 1100,
+  },
+  {
+  name: "Subflow Bwd Byts",
+  category: "Packet",
+  icon: "fa-project-diagram",
+  color: "green",
+  value: 2400000,
+  },
+  {
+  name: "Init Fwd Win Byts",
+  category: "Basic",
+  icon: "fa-window-maximize",
+  color: "blue",
+  value: 65535,
+  },
+  {
+  name: "Init Bwd Win Byts",
+  category: "Basic",
+  icon: "fa-window-maximize",
+  color: "blue",
+  value: 65535,
+  },
+  {
+  name: "Fwd Act Data Pkts",
+  category: "Packet",
+  icon: "fa-database",
+  color: "green",
+  value: 1100,
+  },
+  {
+  name: "Fwd Seg Size Min",
+  category: "Packet",
+  icon: "fa-minimize",
+  color: "green",
+  value: 100,
+  },
+  {
+  name: "Fwd_Bwd_Pkt_Ratio",
+  category: "Rate",
+  icon: "fa-balance-scale",
+  color: "cyan",
+  value: 1.09,
+  },
+  {
+  name: "Total_Pkts",
+  category: "Packet",
+  icon: "fa-boxes",
+  color: "green",
+  value: 2300,
+  },
+  {
+  name: "Total_Bytes",
+  category: "Packet",
+  icon: "fa-hdd",
+  color: "green",
+  value: 4900000,
+  },
+  {
+  name: "Fwd_Bwd_Byte_Ratio",
+  category: "Rate",
+  icon: "fa-balance-scale",
+  color: "cyan",
+  value: 1.04,
+  },
+  {
+  name: "Avg_Pkt_Size",
+  category: "Packet",
+  icon: "fa-chart-pie",
+  color: "green",
+  value: 1150,
+  },
+  {
+  name: "Total_Flags",
+  category: "Flags",
+  icon: "fa-flag",
+  color: "purple",
+  value: 2300,
+  },
+  ];
+  const colorClasses = {
+  blue: {
+  bg: "bg-blue-50",
+  border: "border-blue-200",
+  icon: "text-blue-600",
+  badge: "bg-blue-100 text-blue-700",
+  },
+  green: {
+  bg: "bg-emerald-50",
+  border: "border-emerald-200",
+  icon: "text-emerald-600",
+  badge: "bg-emerald-100 text-emerald-700",
+  },
+  amber: {
+  bg: "bg-amber-50",
+  border: "border-amber-200",
+  icon: "text-amber-600",
+  badge: "bg-amber-100 text-amber-700",
+  },
+  purple: {
+  bg: "bg-purple-50",
+  border: "border-purple-200",
+  icon: "text-purple-600",
+  badge: "bg-purple-100 text-purple-700",
+  },
+  cyan: {
+  bg: "bg-cyan-50",
+  border: "border-cyan-200",
+  icon: "text-cyan-600",
+  badge: "bg-cyan-100 text-cyan-700",
+  },
+  };
+  function formatValue(value) {
+  if (typeof value === "number") {
+  return new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+  }).format(value);
+  }
+  return value;
+  }
+  function renderFeatures(featuresToRender = features) {
+  const grid = document.getElementById("featuresGrid");
+  grid.innerHTML = featuresToRender
+  .map((feature) => {
+  const colors = colorClasses[feature.color];
+  return `
+  <div class="feature-card card p-4 ${colors.bg} ${colors.border}">
+  <div class="flex items-start justify-between mb-3">
+  <div class="w-10 h-10 ${colors.bg} rounded-lg flex items-center justify-center border ${colors.border}">
+  <i class="fas ${feature.icon} ${colors.icon}"></i>
+  </div>
+  </div>
+  <h4 class="font-semibold text-slate-800 text-sm mb-2">${feature.name}</h4>
+  <span class="category-badge ${colors.badge}">
+  <i class="fas fa-tag text-xs"></i>
+  ${feature.category}
+  </span>
+  <div class="value-display mt-3">
+  <span class="text-xs text-slate-500 block mb-1">Value</span>
+  <span class="text-lg font-bold text-slate-800">${formatValue(feature.value)}</span>
+  </div>
+  </div>
+  `;
+  })
+  .join("");
+  }
+  function filterFeatures() {
+  const searchTerm = document
+  .getElementById("searchInput")
+  .value.toLowerCase();
+  const filteredFeatures = features.filter(
+  (f) =>
+  f.name.toLowerCase().includes(searchTerm) ||
+  f.category.toLowerCase().includes(searchTerm),
+  );
+  renderFeatures(filteredFeatures);
+  }
+  function toggleSidebar() {
+  sidebarOpen = !sidebarOpen;
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("sidebarOverlay");
+  if (sidebarOpen) {
+  sidebar.classList.add("open");
+  overlay.classList.add("active");
+  } else {
+  sidebar.classList.remove("open");
+  overlay.classList.remove("active");
+  }
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+  renderFeatures();
+  // Export button event listeners
+  document
+  .getElementById("exportButton")
+  .addEventListener("click", toggleExportMenu);
+  document
+  .getElementById("exportCSVBtn")
+  .addEventListener("click", exportToCSV);
+  document
+  .getElementById("exportJSONBtn")
+  .addEventListener("click", exportToJSON);
+  document
+  .getElementById("exportPDFBtn")
+  .addEventListener("click", exportToPDF);
+  });
+  // Close export menu when clicking outside
+  document.addEventListener("click", function (event) {
+  const exportMenu = document.getElementById("exportMenu");
+  const exportButton = document.getElementById("exportButton");
+  if (
+  exportMenu &&
+  !exportMenu.contains(event.target) &&
+  !exportButton.contains(event.target)
+  ) {
+  exportMenu.classList.add("hidden");
+  }
+  });
+  function toggleExportMenu(event) {
+  event.stopPropagation();
+  const menu = document.getElementById("exportMenu");
+  menu.classList.toggle("hidden");
+  }
+  function exportToCSV() {
+  const csvContent = [
+  ["Feature Name", "Category", "Value"],
+  ...features.map((f) => [f.name, f.category, f.value]),
+  ]
+  .map((row) => row.join(","))
+  .join("\\n");
+  const blob = new Blob([csvContent], { type: "text/csv" });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "network_flow_features.csv";
+  a.click();
+  window.URL.revokeObjectURL(url);
+  document.getElementById("exportMenu").classList.add("hidden");
+  }
+  function exportToJSON() {
+  const exportData = {
+  report_title: "Network Flow Features Analysis",
+  total_features: features.length,
+  categories: {
+  Basic: 4,
+  Timing: 17,
+  Packet: 35,
+  Flags: 11,
+  Rate: 11,
+  },
+  features: features,
+  };
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+  type: "application/json",
+  });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "network_flow_features.json";
+  a.click();
+  window.URL.revokeObjectURL(url);
+  document.getElementById("exportMenu").classList.add("hidden");
+  }
+  function exportToPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  // Add title
+  doc.setFontSize(20);
+  doc.setTextColor(30, 41, 59);
+  doc.text("CyberGuard - Attack Details", 105, 20, { align: "center" });
+  doc.setFontSize(12);
+  doc.setTextColor(37, 99, 235);
+  doc.text("Network Flow Features Analysis Report", 105, 30, {
+  align: "center",
+  });
+  // Add summary statistics
+  doc.setFontSize(14);
+  doc.setTextColor(30, 41, 59);
+  doc.text("Summary Statistics", 14, 45);
+  const summaryData = [
+  ["Total Features", "74"],
+  ["Categories", "5"],
+  ["Flag Features", "11"],
+  ["Timing Features", "17"],
+  ["Packet Features", "35"],
+  ["Rate Features", "11"],
+  ["Basic Features", "4"],
+  ];
+  doc.autoTable({
+  startY: 50,
+  head: [["Metric", "Count"]],
+  body: summaryData,
+  theme: "grid",
+  headStyles: {
+  fillColor: [37, 99, 235],
+  textColor: 255,
+  fontStyle: "bold",
+  },
+  styles: {
+  fontSize: 10,
+  },
+  margin: { left: 14 },
+  });
+  // Add detailed features table
+  doc.setFontSize(14);
+  doc.text("Detailed Feature List", 14, doc.lastAutoTable.finalY + 15);
+  const tableData = features.map((f, idx) => [
+  idx + 1,
+  f.name,
+  f.category,
+  f.value,
+  ]);
+  doc.autoTable({
+  startY: doc.lastAutoTable.finalY + 20,
+  head: [["#", "Feature Name", "Category", "Value"]],
+  body: tableData,
+  theme: "grid",
+  headStyles: {
+  fillColor: [37, 99, 235],
+  textColor: 255,
+  fontStyle: "bold",
+  },
+  styles: {
+  fontSize: 8,
+  cellPadding: 2,
+  },
+  columnStyles: {
+  0: { halign: "center", cellWidth: 10 },
+  1: { halign: "left", cellWidth: 80 },
+  2: { halign: "center", cellWidth: 30 },
+  3: { halign: "right", cellWidth: 30 },
+  },
+  margin: { left: 14 },
+  alternateRowStyles: {
+  fillColor: [248, 250, 252],
+  },
+  });
+  doc.save("network_flow_features.pdf");
+  document.getElementById("exportMenu").classList.add("hidden");
+  }

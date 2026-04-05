@@ -1,0 +1,151 @@
+doctype html
+html(lang='en')
+  head
+    meta(charset='UTF-8')
+    meta(name='viewport' content='width=device-width, initial-scale=1.0')
+    title CyberGuard - Pending Invitations
+    script(src='https://cdn.tailwindcss.com')
+    link(rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css')
+    style.
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+      * { font-family: "Inter", sans-serif; }
+      body { background: #f0f6fa; color: #1e293b; margin: 0; padding: 0; }
+      .dashboard-container { display: flex; height: 100vh; overflow: hidden; }
+      .sidebar { background: #2550c1; border-right: 1px solid #60a5fa; box-shadow: 4px 0 24px rgba(59, 130, 246, 0.2); width: 256px; flex-shrink: 0; display: flex; flex-direction: column; }
+      .main-content { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+      .card { background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #cbd5e1; border-radius: 16px; box-shadow: 0 4px 16px rgba(148, 163, 184, 0.1); }
+      .nav-item { transition: all 0.3s ease; }
+      .nav-item:hover { background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%); transform: translateX(4px); }
+      .nav-item.active { background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%); color: #ffffff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4); }
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: #f1f5f9; }
+      ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+  body
+    .dashboard-container
+      // Sidebar
+      aside.sidebar
+        .p-6.border-b(class='border-blue-400/30')
+          .flex.items-center.gap-3
+            .w-12.h-12.backdrop-blur-sm.rounded-xl.flex.items-center.justify-center.shadow-lg(class='bg-white/20')
+              i.fas.fa-shield-halved.text-white.text-xl
+            div
+              h1.font-bold.text-xl.text-white CyberGuard
+              p.text-xs.text-blue-100 CyberAttack Identification
+        nav.flex-1.p-4
+          ul.space-y-3
+            li
+              a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='/dashboard')
+                i.fas.fa-chart-line.w-5
+                span.font-medium Dashboard
+            li
+              a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='/real-time-alerts')
+                i.fas.fa-bell.w-5
+                span.font-medium Real time Alerts
+            li
+              a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='/attack-history')
+                i.fas.fa-clock-rotate-left.w-5
+                span.font-medium Attack History
+            if user && user.role === 'admin'
+              li
+                a.nav-item.active.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='/pending-invitations')
+                  i.fas.fa-user-clock.w-5
+                  span.font-medium Pending Invitations
+              li
+                a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='/manage-users')
+                  i.fas.fa-users.w-5
+                  span.font-medium Manage Users
+            li
+              a.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white.transition-all(class='hover:bg-red-600/30' href='/api/users/logout')
+                i.fas.fa-right-from-bracket.w-5
+                span.font-medium Logout
+
+      // Main Content
+      main.main-content
+        header.backdrop-blur-xl.border-b.border-slate-200.px-6.py-5.sticky.top-0.z-10.shadow-sm(class='bg-white/80')
+          .flex.items-center.justify-between
+            div
+              h2.text-2xl.font-bold.text-slate-800 Pending Invitations
+              p.text-sm.text-slate-600.font-medium Review and manage access requests
+            if user
+              .flex.items-center.gap-3
+                // تم تصحيح الكلاس هنا بإضافة الأقواس
+                div(class="w-9 h-9 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-semibold shadow-inner")
+                  | #{user.firstName.charAt(0)}#{user.lastName.charAt(0)}
+        .p-6(class='lg:p-8')
+          .card.p-6
+            if invites && invites.length > 0
+              table.w-full
+                thead
+                  tr.bg-slate-50.border-b.border-slate-200
+                    th.text-left.py-3.px-4.text-slate-600.text-xs.font-semibold.uppercase Tracking ID
+                    th.text-left.py-3.px-4.text-slate-600.text-xs.font-semibold.uppercase Name
+                    th.text-left.py-3.px-4.text-slate-600.text-xs.font-semibold.uppercase Email
+                    th.text-left.py-3.px-4.text-slate-600.text-xs.font-semibold.uppercase Status
+                    th.text-left.py-3.px-4.text-slate-600.text-xs.font-semibold.uppercase Actions
+                tbody.divide-y.divide-slate-100
+                  each invite in invites
+                    tr(id=`row-${invite._id}` class='hover:bg-slate-50 transition-colors')
+                      td.py-3.px-4.font-mono.text-xs.text-slate-500 #{invite._id.toString().slice(0,8)}...
+                      td.py-3.px-4.text-slate-800.font-medium #{invite.firstName} #{invite.lastName}
+                      td.py-3.px-4.text-slate-600 #{invite.email}
+                      td.py-3.px-4
+                        span.inline-flex.items-center.gap-2.px-3.py-1.rounded-full.text-xs.font-semibold.bg-amber-50.text-amber-700.border.border-amber-200
+                          // تم تصحيح هذا السطر تحديداً (كان مسبب المشكلة الأساسي)
+                          span(class='w-1.5 h-1.5 rounded-full bg-amber-500')
+                          | #{invite.status}
+                      td.py-3.px-4
+                        .flex.items-center.gap-2
+                          button(
+                            class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white border border-emerald-700 shadow-sm transition-colors hover:bg-emerald-700'
+                            onclick=`handleAction('${invite._id}', 'accept')`
+                          )
+                            i.fas.fa-check.mr-1
+                            | Accept
+                          button(
+                            class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white border border-red-700 shadow-sm transition-colors hover:bg-red-700'
+                            onclick=`handleAction('${invite._id}', 'reject')`
+                          )
+                            i.fas.fa-times.mr-1
+                            | Reject
+            else
+              .py-16.text-center
+                i.fas.fa-user-clock.text-5xl.text-slate-300.mb-4
+                p.text-slate-600.font-medium No pending access requests at the moment.
+
+    script.
+      async function handleAction(id, action) {
+        const confirmMsg = action === 'accept'
+          ? 'Are you sure you want to accept this user?'
+          : 'Are you sure you want to reject this request?';
+        if (!confirm(confirmMsg)) return;
+
+        try {
+          const endpoint = action === 'accept'
+            ? `/api/invites/accept/${id}`
+            : `/api/invites/reject/${id}`;
+
+          const response = await fetch(endpoint, {
+            method: action === 'accept' ? 'POST' : 'DELETE',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' }
+          });
+
+          const result = await response.json();
+
+          if (result.status === 'success') {
+            const row = document.getElementById(`row-${id}`);
+            if(row) row.remove();
+            alert(`Request ${action}ed successfully!`);
+            // إعادة تحميل الصفحة إذا كانت القائمة فضيت عشان يظهر شكل الـ Empty State
+            if (document.querySelectorAll('tbody tr').length === 0) {
+                window.location.reload();
+            }
+          } else {
+            alert('Error: ' + result.message);
+          }
+        } catch (err) {
+          console.error(err);
+          alert('Something went wrong!');
+        }
+      }

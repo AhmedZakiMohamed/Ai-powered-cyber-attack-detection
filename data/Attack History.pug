@@ -1,0 +1,1001 @@
+doctype html
+head
+  meta(charset='UTF-8')
+  meta(name='viewport' content='width=device-width, initial-scale=1.0')
+  title CyberGuard - Attack History
+  script(src='https://cdn.tailwindcss.com')
+  link(rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css')
+  style.
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+    * {
+    font-family: "Inter", sans-serif;
+    }
+    body {
+    background: #f0f6fa;
+    color: #1e293b;
+    }
+    .sidebar {
+    background: #2550c1;
+    border-right: 1px solid #60a5fa;
+    box-shadow: 4px 0 24px rgba(59, 130, 246, 0.2);
+    }
+    .card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(148, 163, 184, 0.1);
+    }
+    .nav-item {
+    transition: all 0.3s ease;
+    }
+    .nav-item:hover {
+    background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);
+    transform: translateX(4px);
+    }
+    .nav-item.active {
+    background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+    ::-webkit-scrollbar {
+    width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+    }
+    .table-row:hover {
+    background: #f1f5f9;
+    }
+    .chart-bar {
+    transition: all 0.3s ease;
+    }
+    .chart-bar:hover {
+    opacity: 1 !important;
+    transform: scaleY(1.05);
+    transform-origin: bottom;
+    }
+    .export-menu-show {
+    display: block !important;
+    }
+  script(src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+  script(src='https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js')
+  script.
+    // Function to analyze attack types and update chart legend
+    function updateChartLegend() {
+    const tableRows = document.querySelectorAll("tbody tr");
+    const attackTypeCounts = {};
+    // Count each attack type
+    tableRows.forEach((row) => {
+    const typeCell = row.querySelector("td:nth-child(3)");
+    if (typeCell) {
+    // Extract just the attack type text (remove icon)
+    const attackType = typeCell.textContent.trim();
+    attackTypeCounts[attackType] =
+    (attackTypeCounts[attackType] || 0) + 1;
+    }
+    });
+    // Sort attack types by count (descending)
+    const sortedAttacks = Object.entries(attackTypeCounts).sort(
+    (a, b) => b[1] - a[1],
+    );
+    // Update legend labels
+    if (sortedAttacks.length > 0) {
+    document.getElementById("legend-most").textContent =
+    `${sortedAttacks[0][0]} (${sortedAttacks[0][1]})`;
+    }
+    if (sortedAttacks.length > 1) {
+    document.getElementById("legend-second").textContent =
+    `${sortedAttacks[1][0]} (${sortedAttacks[1][1]})`;
+    } else {
+    document.getElementById("legend-second").textContent = "N/A";
+    }
+    if (sortedAttacks.length > 2) {
+    document.getElementById("legend-third").textContent =
+    `${sortedAttacks[2][0]} (${sortedAttacks[2][1]})`;
+    } else {
+    document.getElementById("legend-third").textContent = "N/A";
+    }
+    // Calculate "Other" count (all attack types beyond top 3)
+    let otherCount = 0;
+    for (let i = 3; i < sortedAttacks.length; i++) {
+    otherCount += sortedAttacks[i][1];
+    }
+    if (otherCount > 0) {
+    document.getElementById("legend-other").textContent =
+    `Other (${otherCount})`;
+    } else {
+    document.getElementById("legend-other").textContent = "Other (0)";
+    }
+    }
+    // Function to count attacks by status
+    function updateAttackCounts() {
+    // Get all visible rows in the table body (not filtered out)
+    const tableRows = document.querySelectorAll("tbody tr");
+    const visibleRows = Array.from(tableRows).filter(
+    (row) => row.style.display !== "none",
+    );
+    const totalCount = visibleRows.length;
+    let breachedCount = 0;
+    let blockedCount = 0;
+    visibleRows.forEach((row) => {
+    const statusCell = row.querySelector("td:nth-child(8) span");
+    if (statusCell) {
+    const statusText = statusCell.textContent.trim();
+    if (statusText === "Breached") {
+    breachedCount++;
+    } else if (statusText === "Blocked") {
+    blockedCount++;
+    }
+    }
+    });
+    // Update the counts in the summary cards
+    document.getElementById("totalCount").textContent = totalCount;
+    document.getElementById("breachedCount").textContent = breachedCount;
+    document.getElementById("blockedCount").textContent = blockedCount;
+    document.getElementById("visibleCount").textContent = totalCount;
+    }
+    // Function to filter table based on all criteria
+    function filterTable() {
+    const searchInput = document
+    .getElementById("searchInput")
+    .value.toLowerCase();
+    const periodFilter = document.getElementById("periodFilter").value;
+    const attackTypeFilter =
+    document.getElementById("attackTypeFilter").value;
+    const riskLevelFilter =
+    document.getElementById("riskLevelFilter").value;
+    const statusFilter = document.getElementById("statusFilter").value;
+    const tableRows = document.querySelectorAll("tbody tr");
+    tableRows.forEach((row) => {
+    const type = row
+    .querySelector("td:nth-child(3)")
+    .textContent.toLowerCase();
+    const riskLevel = row
+    .querySelector("td:nth-child(4) span")
+    .textContent.trim();
+    const sourceIP = row
+    .querySelector("td:nth-child(5)")
+    .textContent.toLowerCase();
+    const status = row
+    .querySelector("td:nth-child(8) span")
+    .textContent.trim();
+    const dateTime = row
+    .querySelector("td:nth-child(6)")
+    .textContent.trim();
+    let showRow = true;
+    // Search filter
+    if (searchInput) {
+    const searchMatch =
+    type.includes(searchInput) ||
+    sourceIP.includes(searchInput) ||
+    status.toLowerCase().includes(searchInput);
+    if (!searchMatch) showRow = false;
+    }
+    // Attack type filter
+    if (attackTypeFilter !== "All Types") {
+    if (!type.includes(attackTypeFilter.toLowerCase())) {
+    showRow = false;
+    }
+    }
+    // Risk level filter
+    if (riskLevelFilter !== "All Levels") {
+    if (riskLevel !== riskLevelFilter) {
+    showRow = false;
+    }
+    }
+    // Status filter
+    if (statusFilter !== "All Status") {
+    if (status !== statusFilter) {
+    showRow = false;
+    }
+    }
+    // Period filter (simplified - you can enhance this with actual date logic)
+    if (periodFilter !== "All Time") {
+    // Add date filtering logic here if needed
+    // For now, it will show all records
+    }
+    // Show or hide row
+    row.style.display = showRow ? "" : "none";
+    });
+    // Update counts after filtering
+    updateAttackCounts();
+    }
+    // Function to handle checkbox selection
+    function updateBulkActionButtons() {
+    const checkboxes = document.querySelectorAll(
+    'tbody input[type="checkbox"]',
+    );
+    const checkedCount = Array.from(checkboxes).filter(
+    (cb) => cb.checked,
+    ).length;
+    document.getElementById("bulkBlock").disabled = checkedCount === 0;
+    document.getElementById("bulkDelete").disabled = checkedCount === 0;
+    }
+    // Function to get visible attack data
+    function getVisibleAttackData() {
+    const rows = document.querySelectorAll("tbody tr");
+    const data = [];
+    rows.forEach((row) => {
+    if (row.style.display !== "none") {
+    const cells = row.querySelectorAll("td");
+    data.push({
+    attackNumber: cells[1].textContent.trim(),
+    type: cells[2].textContent.trim(),
+    riskLevel: cells[3].textContent.trim(),
+    sourceIP: cells[4].textContent.trim(),
+    dateTime: cells[5].textContent.trim(),
+    flowDuration: cells[6].textContent.trim(),
+    status: cells[7].textContent.trim(),
+    });
+    }
+    });
+    return data;
+    }
+    // Export to CSV
+    function exportToCSV() {
+    const data = getVisibleAttackData();
+    const headers = [
+    "Attack Number",
+    "Type",
+    "Risk Level",
+    "Source IP",
+    "Date & Time",
+    "Flow Duration",
+    "Status",
+    ];
+    let csv = headers.join(",") + "\\n";
+    data.forEach((row) => {
+    const values = [
+    row.attackNumber,
+    `"${row.type}"`,
+    row.riskLevel,
+    row.sourceIP,
+    `"${row.dateTime}"`,
+    row.flowDuration,
+    row.status,
+    ];
+    csv += values.join(",") + "\\n";
+    });
+    // Create download
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    const timestamp = new Date().toISOString().slice(0, 10);
+    link.setAttribute("href", url);
+    link.setAttribute(
+    "download",
+    `CyberGuard_Attack_History_${timestamp}.csv`,
+    );
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    }
+    // Export to JSON
+    function exportToJSON() {
+    const data = getVisibleAttackData();
+    const exportData = {
+    exportDate: new Date().toISOString(),
+    totalAttacks: data.length,
+    attacks: data,
+    };
+    const json = JSON.stringify(exportData, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    const timestamp = new Date().toISOString().slice(0, 10);
+    link.setAttribute("href", url);
+    link.setAttribute(
+    "download",
+    `CyberGuard_Attack_History_${timestamp}.json`,
+    );
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    }
+    // Export to PDF
+    function exportToPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const data = getVisibleAttackData();
+    // Add title
+    doc.setFontSize(20);
+    doc.setTextColor(37, 80, 193);
+    doc.text("CyberGuard - Attack History Report", 14, 20);
+    // Add metadata
+    doc.setFontSize(10);
+    doc.setTextColor(100);
+    const date = new Date().toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    });
+    doc.text(`Generated on: ${date}`, 14, 28);
+    doc.text(`Total Attacks: ${data.length}`, 14, 34);
+    // Prepare table data
+    const tableData = data.map((row) => [
+    row.attackNumber,
+    row.type,
+    row.riskLevel,
+    row.sourceIP,
+    row.dateTime,
+    row.flowDuration,
+    row.status,
+    ]);
+    // Add table
+    doc.autoTable({
+    head: [
+    [
+    "#",
+    "Type",
+    "Risk",
+    "Source IP",
+    "Date & Time",
+    "Duration",
+    "Status",
+    ],
+    ],
+    body: tableData,
+    startY: 40,
+    theme: "grid",
+    headStyles: {
+    fillColor: [37, 80, 193],
+    textColor: 255,
+    fontStyle: "bold",
+    },
+    styles: {
+    fontSize: 8,
+    cellPadding: 3,
+    },
+    alternateRowStyles: {
+    fillColor: [245, 247, 250],
+    },
+    columnStyles: {
+    0: { cellWidth: 15 },
+    1: { cellWidth: 45 },
+    2: { cellWidth: 20 },
+    3: { cellWidth: 35 },
+    4: { cellWidth: 35 },
+    5: { cellWidth: 20 },
+    6: { cellWidth: 20 },
+    },
+    });
+    // Add footer
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setFontSize(8);
+    doc.setTextColor(150);
+    doc.text(
+    `Page ${i} of ${pageCount}`,
+    doc.internal.pageSize.width / 2,
+    doc.internal.pageSize.height - 10,
+    { align: "center" },
+    );
+    }
+    // Save
+    const timestamp = new Date().toISOString().slice(0, 10);
+    doc.save(`CyberGuard_Attack_History_${timestamp}.pdf`);
+    }
+    // Toggle export menu
+    function toggleExportMenu() {
+    const menu = document.getElementById("exportMenu");
+    menu.classList.toggle("export-menu-show");
+    }
+    // Close menu when clicking outside
+    document.addEventListener("click", function (event) {
+    const menu = document.getElementById("exportMenu");
+    const btn = document.getElementById("exportBtn");
+    if (!menu.contains(event.target) && !btn.contains(event.target)) {
+    menu.classList.remove("export-menu-show");
+    }
+    });
+    // Run when page loads
+    window.addEventListener("DOMContentLoaded", function () {
+    updateChartLegend();
+    updateAttackCounts();
+    // Add event listeners to all filters
+    document
+    .getElementById("searchInput")
+    .addEventListener("input", filterTable);
+    document
+    .getElementById("periodFilter")
+    .addEventListener("change", filterTable);
+    document
+    .getElementById("attackTypeFilter")
+    .addEventListener("change", filterTable);
+    document
+    .getElementById("riskLevelFilter")
+    .addEventListener("change", filterTable);
+    document
+    .getElementById("statusFilter")
+    .addEventListener("change", filterTable);
+    // Select all checkbox functionality
+    document
+    .getElementById("selectAll")
+    .addEventListener("change", function () {
+    const checkboxes = document.querySelectorAll(
+    'tbody input[type="checkbox"]',
+    );
+    checkboxes.forEach((cb) => {
+    if (cb.closest("tr").style.display !== "none") {
+    cb.checked = this.checked;
+    }
+    });
+    updateBulkActionButtons();
+    });
+    // Individual checkbox listeners
+    document
+    .querySelectorAll('tbody input[type="checkbox"]')
+    .forEach((checkbox) => {
+    checkbox.addEventListener("change", updateBulkActionButtons);
+    });
+    // Export button and menu listeners
+    document
+    .getElementById("exportBtn")
+    .addEventListener("click", toggleExportMenu);
+    document
+    .getElementById("exportCSV")
+    .addEventListener("click", function () {
+    exportToCSV();
+    document
+    .getElementById("exportMenu")
+    .classList.remove("export-menu-show");
+    });
+    document
+    .getElementById("exportJSON")
+    .addEventListener("click", function () {
+    exportToJSON();
+    document
+    .getElementById("exportMenu")
+    .classList.remove("export-menu-show");
+    });
+    document
+    .getElementById("exportPDF")
+    .addEventListener("click", function () {
+    exportToPDF();
+    document
+    .getElementById("exportMenu")
+    .classList.remove("export-menu-show");
+    });
+    // Bulk action buttons
+    document
+    .getElementById("bulkBlock")
+    .addEventListener("click", function () {
+    const checkedBoxes = Array.from(
+    document.querySelectorAll('tbody input[type="checkbox"]:checked'),
+    );
+    if (
+    confirm(
+    `Are you sure you want to block ${checkedBoxes.length} selected attack(s)?`,
+    )
+    ) {
+    checkedBoxes.forEach((cb) => {
+    const row = cb.closest("tr");
+    const statusCell = row.querySelector("td:nth-child(8)");
+    statusCell.innerHTML =
+    '<span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold border border-green-200">Blocked</span>';
+    cb.checked = false;
+    });
+    updateAttackCounts();
+    updateBulkActionButtons();
+    }
+    });
+    document
+    .getElementById("bulkDelete")
+    .addEventListener("click", function () {
+    const checkedBoxes = Array.from(
+    document.querySelectorAll('tbody input[type="checkbox"]:checked'),
+    );
+    if (
+    confirm(
+    `Are you sure you want to delete ${checkedBoxes.length} selected attack(s)?`,
+    )
+    ) {
+    checkedBoxes.forEach((cb) => {
+    cb.closest("tr").remove();
+    });
+    updateAttackCounts();
+    updateChartLegend();
+    updateBulkActionButtons();
+    }
+    });
+    });
+aside.sidebar.w-64.flex.flex-col
+  .p-6.border-b.flex.items-center.gap-3(class='border-blue-400/30')
+    .w-12.h-12.backdrop-blur-sm.rounded-xl.flex.items-center.justify-center.shadow-lg(class='bg-white/20')
+      i.fas.fa-shield-halved.text-white.text-xl
+    div
+      h1.font-bold.text-xl.text-white CyberGuard
+      p.text-xs.text-blue-100 CyberAttack Identification
+  nav.flex-1.p-4
+    ul.space-y-3
+      li
+        a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='Dashboard.html')
+          i.fas.fa-chart-line.w-5
+          span.font-medium Dashboard
+      li
+        a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='Real Time Alerts.html')
+          i.fas.fa-bell.w-5
+          span.font-medium Real time Alerts
+      li
+        a.nav-item.active.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='Attack History.html')
+          i.fas.fa-clock-rotate-left.w-5
+          span.font-medium Attack History
+      li
+        a.nav-item.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white(href='Manage Users.html')
+          i.fas.fa-users.w-5
+          span.font-medium Manage Users
+      li
+        a.w-full.flex.items-center.gap-3.px-4.py-3.rounded-xl.text-white.transition-all(href='Login.html' class='hover:bg-red-600/30')
+          i.fas.fa-right-from-bracket.w-5
+          span.font-medium Logout
+main.flex-1.overflow-auto
+  header.backdrop-blur-xl.border-b.border-slate-200.px-6.py-5.sticky.top-0.z-10.shadow-sm(class='bg-white/80')
+    .flex.items-center.justify-between
+      div
+        h2.text-2xl.font-bold.text-slate-800 Attack History
+        p.text-sm.text-slate-600.font-medium
+          | Complete record of all Identified CyberAttacks
+      .flex.items-center.gap-3
+        button#exportBtn.px-5.bg-gradient-to-r.from-blue-600.to-blue-700.rounded-xl.text-sm.font-semibold.text-white.flex.items-center.gap-2.shadow-lg.transition-all(class='py-2.5 hover:from-blue-700 hover:to-blue-800')
+          i.fas.fa-download
+          |  Export History
+        // Export dropdown menu
+        #exportMenu.hidden.absolute.top-16.right-6.bg-white.rounded-xl.shadow-2xl.border.border-slate-200.overflow-hidden.z-50
+          .p-2
+            button#exportCSV.w-full.px-4.text-left.rounded-lg.transition-colors.flex.items-center.gap-3(class='py-2.5 hover:bg-blue-50')
+              i.fas.fa-file-csv.text-green-600
+              div
+                .text-sm.font-semibold.text-slate-800
+                  | Export as CSV
+                .text-xs.text-slate-500 Spreadsheet format
+            button#exportJSON.w-full.px-4.text-left.rounded-lg.transition-colors.flex.items-center.gap-3(class='py-2.5 hover:bg-blue-50')
+              i.fas.fa-code.text-blue-600
+              div
+                .text-sm.font-semibold.text-slate-800
+                  | Export as JSON
+                .text-xs.text-slate-500
+                  | Structured data format
+            button#exportPDF.w-full.px-4.text-left.rounded-lg.transition-colors.flex.items-center.gap-3(class='py-2.5 hover:bg-blue-50')
+              i.fas.fa-file-pdf.text-red-600
+              div
+                .text-sm.font-semibold.text-slate-800
+                  | Export as PDF
+                .text-xs.text-slate-500
+                  | Print-ready document
+  .p-6(class='lg:p-8')
+    .grid.grid-cols-1.gap-6.mb-8(class='md:grid-cols-3')
+      .card.p-6
+        .flex.items-center.justify-between.mb-3
+          span.text-slate-600.text-sm.font-medium Total Attacks Identified
+          i.fas.fa-bolt.text-red-600.text-xl
+        p#totalCount.text-4xl.font-bold.text-slate-800 2
+      .card.p-6
+        .flex.items-center.justify-between.mb-3
+          span.text-slate-600.text-sm.font-medium Blocked Attacks
+          i.fas.fa-shield-halved.text-green-600.text-xl
+        p#blockedCount.text-4xl.font-bold.text-green-600 1
+      .card.p-6
+        .flex.items-center.justify-between.mb-3
+          span.text-slate-600.text-sm.font-medium Breached Attacks
+          i.fas.fa-exclamation-triangle.text-red-600.text-xl
+        p#breachedCount.text-4xl.font-bold.text-red-600 1
+    .card.p-8.mb-8
+      .flex.items-center.justify-between.mb-8
+        div
+          h3.text-xl.font-bold.text-slate-800
+            | Attack Trends - Last 12 Months
+          p.text-sm.text-slate-600.font-medium
+            | Monthly attack volume comparison
+        .flex.items-center.gap-6
+          .flex.items-center.gap-2
+            .w-4.h-4.bg-red-600.rounded-full
+            span#legend-most.text-sm.text-slate-600.font-medium
+          .flex.items-center.gap-2
+            .w-4.h-4.bg-orange-600.rounded-full
+            span#legend-second.text-sm.text-slate-600.font-medium
+          .flex.items-center.gap-2
+            .w-4.h-4.bg-yellow-600.rounded-full
+            span#legend-third.text-sm.text-slate-600.font-medium
+          .flex.items-center.gap-2
+            .w-4.h-4.bg-blue-600.rounded-full
+            span#legend-other.text-sm.text-slate-600.font-medium Other
+      .flex.items-end.h-48.gap-2
+        .flex-1.flex.flex-col.items-center.gap-1
+          .w-full.flex.flex-col(class='gap-0.5' style='height: 120px')
+            .w-full.rounded-t.chart-bar(class='bg-red-600/80' style='height: 50%' title='DDoS attacks-LOIC-HTTP: 3')
+            .w-full.chart-bar(class='bg-orange-600/80' style='height: 20%' title='SQL Injection: 1')
+            .w-full.chart-bar(class='bg-yellow-600/80' style='height: 15%' title='SSH-Bruteforce: 1')
+            .w-full.rounded-b.chart-bar(class='bg-blue-600/80' style='height: 15%' title='Other: 1')
+          span.text-xs.text-slate-600.font-medium Jan
+        .flex-1.flex.flex-col.items-center.gap-1
+          .w-full.flex.flex-col(class='gap-0.5' style='height: 95px')
+            .w-full.rounded-t.chart-bar(class='bg-red-600/80' style='height: 40%' title='DDoS attacks-LOIC-HTTP: 2')
+            .w-full.chart-bar(class='bg-orange-600/80' style='height: 30%' title='SQL Injection: 2')
+            .w-full.chart-bar(class='bg-yellow-600/80' style='height: 20%' title='SSH-Bruteforce: 1')
+            .w-full.rounded-b.chart-bar(class='bg-blue-600/80' style='height: 10%' title='Other: 0')
+          span.text-xs.text-slate-600.font-medium Feb
+        .flex-1.flex.flex-col.items-center.gap-1
+          .w-full.flex.flex-col(class='gap-0.5' style='height: 140px')
+            .w-full.rounded-t.chart-bar(class='bg-red-600/80' style='height: 45%' title='DDoS attacks-LOIC-HTTP: 4')
+            .w-full.chart-bar(class='bg-orange-600/80' style='height: 25%' title='SQL Injection: 2')
+            .w-full.chart-bar(class='bg-yellow-600/80' style='height: 20%' title='SSH-Bruteforce: 2')
+            .w-full.rounded-b.chart-bar(class='bg-blue-600/80' style='height: 10%' title='Other: 1')
+          span.text-xs.text-slate-600.font-medium Mar
+        .flex-1.flex.flex-col.items-center.gap-1
+          .w-full.flex.flex-col(class='gap-0.5' style='height: 105px')
+            .w-full.rounded-t.chart-bar(class='bg-red-600/80' style='height: 35%' title='DDoS attacks-LOIC-HTTP: 2')
+            .w-full.chart-bar(class='bg-orange-600/80' style='height: 30%' title='SQL Injection: 2')
+            .w-full.chart-bar(class='bg-yellow-600/80' style='height: 20%' title='SSH-Bruteforce: 1')
+            .w-full.rounded-b.chart-bar(class='bg-blue-600/80' style='height: 15%' title='Other: 1')
+          span.text-xs.text-slate-600.font-medium Apr
+        .flex-1.flex.flex-col.items-center.gap-1
+          .w-full.flex.flex-col(class='gap-0.5' style='height: 85px')
+            .w-full.rounded-t.chart-bar(class='bg-red-600/80' style='height: 40%' title='DDoS attacks-LOIC-HTTP: 2')
+            .w-full.chart-bar(class='bg-orange-600/80' style='height: 25%' title='SQL Injection: 1')
+            .w-full.chart-bar(class='bg-yellow-600/80' style='height: 20%' title='SSH-Bruteforce: 1')
+            .w-full.rounded-b.chart-bar(class='bg-blue-600/80' style='height: 15%' title='Other: 1')
+          span.text-xs.text-slate-600.font-medium May
+        .flex-1.flex.flex-col.items-center.gap-1
+          .w-full.flex.flex-col(class='gap-0.5' style='height: 128px')
+            .w-full.rounded-t.chart-bar(class='bg-red-600/80' style='height: 50%' title='DDoS attacks-LOIC-HTTP: 3')
+            .w-full.chart-bar(class='bg-orange-600/80' style='height: 25%' title='SQL Injection: 2')
+            .w-full.chart-bar(class='bg-yellow-600/80' style='height: 15%' title='SSH-Bruteforce: 1')
+            .w-full.rounded-b.chart-bar(class='bg-blue-600/80' style='height: 10%' title='Other: 1')
+          span.text-xs.text-slate-600.font-medium Jun
+        .flex-1.flex.flex-col.items-center.gap-1
+          .w-full.flex.flex-col(class='gap-0.5' style='height: 155px')
+            .w-full.rounded-t.chart-bar(class='bg-red-600/80' style='height: 55%' title='DDoS attacks-LOIC-HTTP: 5')
+            .w-full.chart-bar(class='bg-orange-600/80' style='height: 20%' title='SQL Injection: 2')
+            .w-full.chart-bar(class='bg-yellow-600/80' style='height: 15%' title='SSH-Bruteforce: 1')
+            .w-full.rounded-b.chart-bar(class='bg-blue-600/80' style='height: 10%' title='Other: 1')
+          span.text-xs.text-slate-600.font-medium Jul
+        .flex-1.flex.flex-col.items-center.gap-1
+          .w-full.flex.flex-col(class='gap-0.5' style='height: 172px')
+            .w-full.rounded-t.chart-bar(class='bg-red-600/80' style='height: 50%' title='DDoS attacks-LOIC-HTTP: 5')
+            .w-full.chart-bar(class='bg-orange-600/80' style='height: 25%' title='SQL Injection: 3')
+            .w-full.chart-bar(class='bg-yellow-600/80' style='height: 15%' title='SSH-Bruteforce: 2')
+            .w-full.rounded-b.chart-bar(class='bg-blue-600/80' style='height: 10%' title='Other: 1')
+          span.text-xs.text-slate-600.font-medium Aug
+        .flex-1.flex.flex-col.items-center.gap-1
+          .w-full.flex.flex-col(class='gap-0.5' style='height: 145px')
+            .w-full.rounded-t.chart-bar(class='bg-red-600/80' style='height: 45%' title='DDoS attacks-LOIC-HTTP: 4')
+            .w-full.chart-bar(class='bg-orange-600/80' style='height: 25%' title='SQL Injection: 2')
+            .w-full.chart-bar(class='bg-yellow-600/80' style='height: 20%' title='SSH-Bruteforce: 2')
+            .w-full.rounded-b.chart-bar(class='bg-blue-600/80' style='height: 10%' title='Other: 1')
+          span.text-xs.text-slate-600.font-medium Sep
+        .flex-1.flex.flex-col.items-center.gap-1
+          .w-full.flex.flex-col(class='gap-0.5' style='height: 132px')
+            .w-full.rounded-t.chart-bar(class='bg-red-600/80' style='height: 40%' title='DDoS attacks-LOIC-HTTP: 3')
+            .w-full.chart-bar(class='bg-orange-600/80' style='height: 30%' title='SQL Injection: 2')
+            .w-full.chart-bar(class='bg-yellow-600/80' style='height: 20%' title='SSH-Bruteforce: 2')
+            .w-full.rounded-b.chart-bar(class='bg-blue-600/80' style='height: 10%' title='Other: 1')
+          span.text-xs.text-slate-600.font-medium Oct
+        .flex-1.flex.flex-col.items-center.gap-1
+          .w-full.flex.flex-col(class='gap-0.5' style='height: 118px')
+            .w-full.rounded-t.chart-bar(class='bg-red-600/80' style='height: 35%' title='DDoS attacks-LOIC-HTTP: 2')
+            .w-full.chart-bar(class='bg-orange-600/80' style='height: 30%' title='SQL Injection: 2')
+            .w-full.chart-bar(class='bg-yellow-600/80' style='height: 25%' title='SSH-Bruteforce: 2')
+            .w-full.rounded-b.chart-bar(class='bg-blue-600/80' style='height: 10%' title='Other: 1')
+          span.text-xs.text-slate-600.font-medium Nov
+        .flex-1.flex.flex-col.items-center.gap-1
+          .w-full.flex.flex-col.border-2.border-blue-600.rounded(class='gap-0.5' style='height: 140px')
+            .w-full.bg-red-600.rounded-t.chart-bar(style='height: 40%' title='DDoS attacks-LOIC-HTTP: 3')
+            .w-full.bg-orange-600.chart-bar(style='height: 30%' title='SQL Injection: 2')
+            .w-full.bg-yellow-600.chart-bar(style='height: 20%' title='SSH-Bruteforce: 2')
+            .w-full.bg-blue-600.rounded-b.chart-bar(style='height: 10%' title='Other: 1')
+          span.text-xs.text-blue-600.font-bold Dec
+    .card.p-6.mb-8
+      .flex.flex-wrap.items-center.gap-4
+        .flex.items-center.gap-2
+          label.text-sm.text-slate-600.font-medium Period:
+          select#periodFilter.bg-white.border.border-slate-300.rounded-xl.px-4.text-sm.font-medium.text-slate-700(class='py-2.5 focus:outline-none focus:border-blue-500')
+            option All Time
+            option Today
+            option Last week
+            option Last Month
+            option Last Year
+        .flex.items-center.gap-2
+          label.text-sm.text-slate-600.font-medium Attack Type:
+          select#attackTypeFilter.bg-white.border.border-slate-300.rounded-xl.px-4.text-sm.font-medium.text-slate-700(class='py-2.5 focus:outline-none focus:border-blue-500')
+            option All Types
+            option DDOS attack-HOIC
+            option DDOS attack-LOIC-UDP
+            option DDoS attacks-LOIC-HTTP
+            option DoS attacks-GoldenEye
+            option DoS attacks-Hulk
+            option DoS attacks-SlowHTTPTest
+            option DoS attacks-Slowloris
+            option FTP-BruteForce
+            option Infilteration
+            option SQL Injection
+            option Brute Force -Web
+            option Brute Force -XSS
+            option SSH-Bruteforce
+            option Bot
+        .flex.items-center.gap-2
+          label.text-sm.text-slate-600.font-medium Risk Level:
+          select#riskLevelFilter.bg-white.border.border-slate-300.rounded-xl.px-4.text-sm.font-medium.text-slate-700(class='py-2.5 focus:outline-none focus:border-blue-500')
+            option All Levels
+            option Critical
+            option High
+            option Medium
+            option Low
+        .flex.items-center.gap-2
+          label.text-sm.text-slate-600.font-medium Status:
+          select#statusFilter.bg-white.border.border-slate-300.rounded-xl.px-4.text-sm.font-medium.text-slate-700(class='py-2.5 focus:outline-none focus:border-blue-500')
+            option All Status
+            option Breached
+            option Blocked
+        .flex-1
+        .relative
+          i.fas.fa-search.absolute.left-4.text-slate-400(class='top-1/2 -translate-y-1/2')
+          input#searchInput.bg-white.border.border-slate-300.rounded-xl.pl-12.pr-4.text-sm.w-72(type='text' placeholder='Search by Type, IP, or Status...' class='py-2.5 focus:outline-none focus:border-blue-500')
+    .card.overflow-hidden
+      .overflow-x-auto
+        table.w-full
+          thead
+            tr.bg-slate-50.border-b.border-slate-200
+              th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm
+                input#selectAll.rounded.bg-white.border-slate-300(type='checkbox')
+              th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm
+                | Attack Number
+              th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm
+                | Type
+              th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm
+                | Risk Level
+              th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm
+                | Source IP
+              th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm
+                | Date &amp; Time
+              th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm
+                | Flow Duration
+              th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm
+                | Status
+              th.text-left.py-4.px-4.text-slate-600.font-bold.text-sm
+                | Actions
+          tbody.divide-y.divide-slate-100
+            tr.table-row.cursor-pointer
+              td.py-4.px-4
+                input.rounded.bg-white.border-slate-300(type='checkbox')
+              td.py-4.px-4.font-mono.font-bold.text-blue-600 1
+              td.py-4.px-4
+                span.flex.items-center.gap-2.font-medium.text-slate-700
+                  i.fas.fa-bolt.text-red-600
+                  |  DDoS
+                  |                       attacks-LOIC-HTTP
+              td.py-4.px-4
+                span.px-3.py-1.bg-red-100.text-red-700.rounded-full.text-xs.font-bold.border.border-red-200 Critical
+              td.py-4.px-4.font-mono.font-semibold.text-slate-800
+                | 45.227.253.108
+              td.py-4.px-4.text-slate-600.font-medium
+                | Jan 1, 2026 14:23
+              td.py-4.px-4.font-medium.text-slate-700
+                | 135000 ms
+              td.py-4.px-4
+                span.px-3.py-1.bg-red-100.text-red-700.rounded-full.text-xs.font-bold.border.border-red-200 Breached
+              td.py-4.px-4
+                a.p-2.rounded-lg.transition-colors.inline-block(href='Attack Details.html' class='hover:bg-slate-100' title='View Details')
+                  i.fas.fa-eye.text-slate-600
+            tr.table-row.cursor-pointer
+              td.py-4.px-4
+                input.rounded.bg-white.border-slate-300(type='checkbox')
+              td.py-4.px-4.font-mono.font-bold.text-blue-600 2
+              td.py-4.px-4
+                span.flex.items-center.gap-2.font-medium.text-slate-700
+                  i.fas.fa-database.text-orange-600
+                  |  SQL
+                  |                       Injection
+              td.py-4.px-4
+                span.px-3.py-1.bg-orange-100.text-orange-700.rounded-full.text-xs.font-bold.border.border-orange-200 High
+              td.py-4.px-4.font-mono.font-semibold.text-slate-800
+                | 192.168.255.1
+              td.py-4.px-4.text-slate-600.font-medium
+                | Jan 5, 2026 15:20
+              td.py-4.px-4.font-medium.text-slate-700 2700 ms
+              td.py-4.px-4
+                span.px-3.py-1.bg-green-100.text-green-700.rounded-full.text-xs.font-bold.border.border-green-200 Blocked
+              td.py-4.px-4
+                a.p-2.rounded-lg.transition-colors.inline-block(href='Attack Details.html' class='hover:bg-slate-100' title='View Details')
+                  i.fas.fa-eye.text-slate-600
+            tr.table-row.cursor-pointer
+              td.py-4.px-4
+                input.rounded.bg-white.border-slate-300(type='checkbox')
+              td.py-4.px-4.font-mono.font-bold.text-blue-600 3
+              td.py-4.px-4
+                span.flex.items-center.gap-2.font-medium.text-slate-700
+                  i.fas.fa-user-lock.text-purple-600
+                  |                       SSH-Bruteforce
+              td.py-4.px-4
+                span.px-3.py-1.bg-red-100.text-red-700.rounded-full.text-xs.font-bold.border.border-red-200 Critical
+              td.py-4.px-4.font-mono.font-semibold.text-slate-800
+                | 103.45.12.89
+              td.py-4.px-4.text-slate-600.font-medium
+                | Jan 8, 2026 09:15
+              td.py-4.px-4.font-medium.text-slate-700 90000 ms
+              td.py-4.px-4
+                span.px-3.py-1.bg-green-100.text-green-700.rounded-full.text-xs.font-bold.border.border-green-200 Blocked
+              td.py-4.px-4
+                a.p-2.rounded-lg.transition-colors.inline-block(href='Attack Details.html' class='hover:bg-slate-100' title='View Details')
+                  i.fas.fa-eye.text-slate-600
+            tr.table-row.cursor-pointer
+              td.py-4.px-4
+                input.rounded.bg-white.border-slate-300(type='checkbox')
+              td.py-4.px-4.font-mono.font-bold.text-blue-600 4
+              td.py-4.px-4
+                span.flex.items-center.gap-2.font-medium.text-slate-700
+                  i.fas.fa-bomb.text-red-600
+                  |  DoS
+                  |                       attacks-Slowloris
+              td.py-4.px-4
+                span.px-3.py-1.bg-orange-100.text-orange-700.rounded-full.text-xs.font-bold.border.border-orange-200 High
+              td.py-4.px-4.font-mono.font-semibold.text-slate-800
+                | 78.142.56.23
+              td.py-4.px-4.text-slate-600.font-medium
+                | Jan 12, 2026 18:45
+              td.py-4.px-4.font-medium.text-slate-700
+                | 200000 ms
+              td.py-4.px-4
+                span.px-3.py-1.bg-red-100.text-red-700.rounded-full.text-xs.font-bold.border.border-red-200 Breached
+              td.py-4.px-4
+                a.p-2.rounded-lg.transition-colors.inline-block(href='Attack Details.html' class='hover:bg-slate-100' title='View Details')
+                  i.fas.fa-eye.text-slate-600
+            tr.table-row.cursor-pointer
+              td.py-4.px-4
+                input.rounded.bg-white.border-slate-300(type='checkbox')
+              td.py-4.px-4.font-mono.font-bold.text-blue-600 5
+              td.py-4.px-4
+                span.flex.items-center.gap-2.font-medium.text-slate-700
+                  i.fas.fa-code.text-yellow-600
+                  |  Brute Force
+                  |                       -XSS
+              td.py-4.px-4
+                span.px-3.py-1.bg-yellow-100.text-yellow-700.rounded-full.text-xs.font-bold.border.border-yellow-200 Medium
+              td.py-4.px-4.font-mono.font-semibold.text-slate-800
+                | 156.78.90.12
+              td.py-4.px-4.text-slate-600.font-medium
+                | Jan 15, 2026 11:30
+              td.py-4.px-4.font-medium.text-slate-700 1500 ms
+              td.py-4.px-4
+                span.px-3.py-1.bg-green-100.text-green-700.rounded-full.text-xs.font-bold.border.border-green-200 Blocked
+              td.py-4.px-4
+                a.p-2.rounded-lg.transition-colors.inline-block(href='Attack Details.html' class='hover:bg-slate-100' title='View Details')
+                  i.fas.fa-eye.text-slate-600
+            tr.table-row.cursor-pointer
+              td.py-4.px-4
+                input.rounded.bg-white.border-slate-300(type='checkbox')
+              td.py-4.px-4.font-mono.font-bold.text-blue-600 6
+              td.py-4.px-4
+                span.flex.items-center.gap-2.font-medium.text-slate-700
+                  i.fas.fa-folder-open.text-green-600
+                  |                       FTP-BruteForce
+              td.py-4.px-4
+                span.px-3.py-1.bg-orange-100.text-orange-700.rounded-full.text-xs.font-bold.border.border-orange-200 High
+              td.py-4.px-4.font-mono.font-semibold.text-slate-800
+                | 201.67.89.45
+              td.py-4.px-4.text-slate-600.font-medium
+                | Jan 18, 2026 08:10
+              td.py-4.px-4.font-medium.text-slate-700 65000 ms
+              td.py-4.px-4
+                span.px-3.py-1.bg-green-100.text-green-700.rounded-full.text-xs.font-bold.border.border-green-200 Blocked
+              td.py-4.px-4
+                a.p-2.rounded-lg.transition-colors.inline-block(href='Attack Details.html' class='hover:bg-slate-100' title='View Details')
+                  i.fas.fa-eye.text-slate-600
+            tr.table-row.cursor-pointer
+              td.py-4.px-4
+                input.rounded.bg-white.border-slate-300(type='checkbox')
+              td.py-4.px-4.font-mono.font-bold.text-blue-600 7
+              td.py-4.px-4
+                span.flex.items-center.gap-2.font-medium.text-slate-700
+                  i.fas.fa-robot.text-cyan-600
+                  |  Bot
+              td.py-4.px-4
+                span.px-3.py-1.bg-slate-100.text-slate-700.rounded-full.text-xs.font-bold.border.border-slate-200 Low
+              td.py-4.px-4.font-mono.font-semibold.text-slate-800
+                | 89.156.34.78
+              td.py-4.px-4.text-slate-600.font-medium
+                | Jan 20, 2026 16:25
+              td.py-4.px-4.font-medium.text-slate-700 600 ms
+              td.py-4.px-4
+                span.px-3.py-1.bg-green-100.text-green-700.rounded-full.text-xs.font-bold.border.border-green-200 Blocked
+              td.py-4.px-4
+                a.p-2.rounded-lg.transition-colors.inline-block(href='Attack Details.html' class='hover:bg-slate-100' title='View Details')
+                  i.fas.fa-eye.text-slate-600
+            tr.table-row.cursor-pointer
+              td.py-4.px-4
+                input.rounded.bg-white.border-slate-300(type='checkbox')
+              td.py-4.px-4.font-mono.font-bold.text-blue-600 8
+              td.py-4.px-4
+                span.flex.items-center.gap-2.font-medium.text-slate-700
+                  i.fas.fa-bolt.text-red-600
+                  |  DDoS
+                  |                       attacks-LOIC-HTTP
+              td.py-4.px-4
+                span.px-3.py-1.bg-red-100.text-red-700.rounded-full.text-xs.font-bold.border.border-red-200 Critical
+              td.py-4.px-4.font-mono.font-semibold.text-slate-800
+                | 67.89.123.45
+              td.py-4.px-4.text-slate-600.font-medium
+                | Jan 22, 2026 13:50
+              td.py-4.px-4.font-medium.text-slate-700
+                | 250000 ms
+              td.py-4.px-4
+                span.px-3.py-1.bg-red-100.text-red-700.rounded-full.text-xs.font-bold.border.border-red-200 Breached
+              td.py-4.px-4
+                a.p-2.rounded-lg.transition-colors.inline-block(href='Attack Details.html' class='hover:bg-slate-100' title='View Details')
+                  i.fas.fa-eye.text-slate-600
+            tr.table-row.cursor-pointer
+              td.py-4.px-4
+                input.rounded.bg-white.border-slate-300(type='checkbox')
+              td.py-4.px-4.font-mono.font-bold.text-blue-600 9
+              td.py-4.px-4
+                span.flex.items-center.gap-2.font-medium.text-slate-700
+                  i.fas.fa-bomb.text-red-600
+                  |  DoS attacks-Hulk
+              td.py-4.px-4
+                span.px-3.py-1.bg-orange-100.text-orange-700.rounded-full.text-xs.font-bold.border.border-orange-200 High
+              td.py-4.px-4.font-mono.font-semibold.text-slate-800
+                | 34.78.90.156
+              td.py-4.px-4.text-slate-600.font-medium
+                | Jan 25, 2026 07:15
+              td.py-4.px-4.font-medium.text-slate-700
+                | 160000 ms
+              td.py-4.px-4
+                span.px-3.py-1.bg-green-100.text-green-700.rounded-full.text-xs.font-bold.border.border-green-200 Blocked
+              td.py-4.px-4
+                a.p-2.rounded-lg.transition-colors.inline-block(href='Attack Details.html' class='hover:bg-slate-100' title='View Details')
+                  i.fas.fa-eye.text-slate-600
+            tr.table-row.cursor-pointer
+              td.py-4.px-4
+                input.rounded.bg-white.border-slate-300(type='checkbox')
+              td.py-4.px-4.font-mono.font-bold.text-blue-600
+                | 10
+              td.py-4.px-4
+                span.flex.items-center.gap-2.font-medium.text-slate-700
+                  i.fas.fa-database.text-orange-600
+                  |  SQL
+                  |                       Injection
+              td.py-4.px-4
+                span.px-3.py-1.bg-red-100.text-red-700.rounded-full.text-xs.font-bold.border.border-red-200 Critical
+              td.py-4.px-4.font-mono.font-semibold.text-slate-800
+                | 178.90.45.67
+              td.py-4.px-4.text-slate-600.font-medium
+                | Jan 28, 2026 20:30
+              td.py-4.px-4.font-medium.text-slate-700 3300 ms
+              td.py-4.px-4
+                span.px-3.py-1.bg-red-100.text-red-700.rounded-full.text-xs.font-bold.border.border-red-200 Breached
+              td.py-4.px-4
+                a.p-2.rounded-lg.transition-colors.inline-block(href='Attack Details.html' class='hover:bg-slate-100' title='View Details')
+                  i.fas.fa-eye.text-slate-600
+      // Pagination and Bulk Actions
+      .border-t.border-slate-200.px-6.py-4.flex.items-center.justify-between.bg-slate-50
+        .flex.items-center.gap-4
+          span.text-sm.text-slate-600.font-medium
+            span#visibleCount 10
+            |  attacks shown
+          .flex.items-center.gap-2
+            button#bulkDelete.px-3.bg-red-600.text-white.rounded-lg.text-xs.font-semibold.transition-colors(class='py-1.5 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed' disabled='')
+              i.fas.fa-trash.mr-1
+              |  Delete Selected
+        .flex.items-center.gap-2
+          span.text-sm.text-slate-600.font-medium Rows per page:
+          select#rowsPerPage.bg-white.border.border-slate-300.rounded-lg.px-3.text-sm.font-medium.text-slate-700(class='py-1.5 focus:outline-none focus:border-blue-500')
+            option(value='10') 10
+            option(value='25') 25
+            option(value='50') 50
+            option(value='100') 100
+          .flex.items-center.gap-1.ml-4
+            button#prevPage.p-2.rounded-lg.transition-colors(class='hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed' disabled='')
+              i.fas.fa-chevron-left.text-slate-600
+            span.px-3.text-sm.text-slate-600.font-medium
+              | Page 
+              span#currentPage 1
+              |  of
+              span#totalPages 1
+            button#nextPage.p-2.rounded-lg.transition-colors(class='hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed' disabled='')
+              i.fas.fa-chevron-right.text-slate-600

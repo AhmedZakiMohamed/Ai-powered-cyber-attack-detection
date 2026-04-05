@@ -1,0 +1,24 @@
+doctype html
+html
+  head
+    meta(name='viewport', content='width=device-width')
+    meta(http-equiv='Content-Type', content='text/html; charset=UTF-8')
+    title= subject
+    style.
+      .body { background-color: #f6f6f6; font-family: sans-serif; padding: 20px; }
+      .container { background: #ffffff; max-width: 600px; margin: 0 auto; padding: 30px; border-radius: 8px; border-top: 5px solid #5cb85c; }
+      .header { color: #5cb85c; font-size: 22px; font-weight: bold; margin-bottom: 20px; }
+      .btn { background-color: #5cb85c; color: white !important; padding: 12px 25px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold; margin-top: 20px; }
+      .footer { color: #999; font-size: 12px; text-align: center; margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
+  body.body
+    .container
+      .header Welcome to AI Defense Team! 🛡️
+      p Hi #{firstName},
+      p Your request to join the **AI Defense System** has been approved by the administrator. 
+      p You can now log in to your account using the email you registered with. 
+      p(style="color: #d9534f; font-weight: bold;") Note: Please make sure to update your password after your first login.
+      a.btn(href=`${url}`) Login to Dashboard
+      p.footer
+        | Best Regards,
+        br
+        | Security Operations Team
